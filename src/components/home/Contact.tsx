@@ -1,6 +1,6 @@
 import { site } from '../../content';
-import { asset } from '../../lib/asset';
 import { ContactMotif } from './ContactMotif';
+import { CvPicker } from './CvPicker';
 import { SectionHead } from '../shell/SectionHead';
 
 export function Contact() {
@@ -15,20 +15,20 @@ export function Contact() {
             {c.email}
           </a>
           <div className="contact__links">
-            {/* CV in both languages — generated from the site's own content
-                (see `npm run cv`); /cv is the on-screen version with a toggle */}
-            <a className="btn btn--ghost" href={asset('/cv.pdf')} download="merijn-kersten-cv.pdf">
-              CV — EN
-            </a>
-            <a className="btn btn--ghost" href={asset('/cv-nl.pdf')} download="merijn-kersten-cv-nl.pdf">
-              CV — NL
-            </a>
-            {c.links.map((l) => (
-              <a key={l.label} className="btn btn--ghost" href={l.href} target="_blank" rel="noreferrer">
-                {l.label}
-              </a>
-            ))}
+            <CvPicker />
           </div>
+          {/* where else to find me: places to go, not things to do, so they're
+              links in the nav's voice rather than four more buttons beside the
+              two that are */}
+          <ul className="contact__socials">
+            {c.links.map((l) => (
+              <li key={l.label}>
+                <a className="contact__social ui-link" href={l.href} target="_blank" rel="noreferrer">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

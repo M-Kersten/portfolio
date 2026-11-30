@@ -483,8 +483,8 @@
   display: block;
 }
 /* Hierarchy ladder: the display title (SectionHead, on the centre line) →
-   the lead → the email at step 3 (the call to action) → quiet mono buttons,
-   with the gaps widening down the ladder. */
+   the lead → the email at step 3 (the call to action) → "Get my CV" →
+   the socials as quiet mono links. */
 /* The page's one call to action: a quiet rule under it at rest, and on hover a
    solid accent rule sweeps in over it, left to right. */
 .contact__email {
@@ -514,11 +514,110 @@
   justify-content: center;
   margin-top: var(--space-l);
 }
-/* On a phone the four buttons wrap 3+1; cap the row so they land 2+2. */
+/* "Get my CV" (CvPicker.tsx): the one button, and a small panel under it to
+   pick the language. The panel floats over the links below, so it's raised
+   (a shadow, the Proximity Rule) and comes down a few pixels as it shows. The
+   button keeps its pressed-in look while the panel is out, which is what says
+   the two belong together. Hidden with visibility, not just opacity, so its
+   links are out of the Tab order until it's open. */
+.cv-pick {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+}
+.cv-pick .btn[aria-expanded='true'] {
+  background-size: 100% 100%, auto;
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
+}
+.cv-pick__panel {
+  position: absolute;
+  top: calc(100% + var(--space-2xs));
+  left: 50%;
+  min-width: max(100%, 11rem);
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  text-align: left;
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 32px -16px var(--shadow);
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, -6px);
+  transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), visibility 0s var(--t-fast);
+}
+.cv-pick__panel[data-open] {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-delay: 0s;
+}
+.cv-pick__opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: var(--radius-s);
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.cv-pick__opt:hover,
+.cv-pick__opt:focus-visible {
+  background: var(--surface-2);
+  color: var(--accent-ink);
+}
+.cv-pick__kind {
+  font-size: var(--step--2);
+  letter-spacing: 0.12em;
+  color: var(--ink-40);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv-pick__panel {
+    transform: translate(-50%, 0);
+    transition: none;
+  }
+}
+
+/* Under the button, the last rung of the ladder: where else to find me,
+   as links in the nav's voice (mono, quiet, brightening, with .ui-link's
+   hairline drawing in under them). */
+.contact__socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-m);
+  justify-content: center;
+  margin: var(--space-m) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.contact__social {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+  transition: color var(--t-fast) var(--ease);
+}
+.contact__social:hover,
+.contact__social:focus-visible {
+  color: var(--ink);
+}
+/* On a phone the four wrap 3+1; cap the row so they land 2+2, a thumb's
+   height apart. */
 @media (max-width: 480px) {
-  .contact__links {
-    max-width: 19rem;
+  .contact__socials {
+    max-width: 13.5rem;
     margin-inline: auto;
+    row-gap: var(--space-m);
   }
 }
 

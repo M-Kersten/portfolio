@@ -586,6 +586,18 @@
 .worktile__img {
   transition: filter var(--t-slow) var(--ease);
 }
+/* Pointed at, the picture comes a step closer inside its frame (the media
+   clips it), the same answer a card on the projects page gives. Reduced
+   motion keeps it still. */
+@media (prefers-reduced-motion: no-preference) {
+  .worktile__img {
+    transition: filter var(--t-slow) var(--ease), transform var(--t-slow) var(--ease);
+  }
+  .worktile:hover .worktile__img,
+  .worktile:focus-visible .worktile__img {
+    transform: scale(1.03);
+  }
+}
 
 /* Milestone stamp in the body — the year is the map's unit of distance, so it
    leads; a small layer tag (the faint tie back to the maquette) sits beside it. */

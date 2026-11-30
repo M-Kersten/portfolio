@@ -234,6 +234,18 @@
 .pi-card:focus-visible .pi-card__media img {
   filter: none;
 }
+/* Under the pointer the picture also comes a step closer, inside its frame
+   (the media clips it, so the card's edges don't move). Small on purpose: it
+   answers the pointer, it isn't a zoom. Reduced motion keeps it still. */
+@media (prefers-reduced-motion: no-preference) {
+  .pi-card__media img {
+    transition: filter var(--t-base) var(--ease), transform var(--t-slow) var(--ease);
+  }
+  .pi-card:hover .pi-card__media img,
+  .pi-card:focus-visible .pi-card__media img {
+    transform: scale(1.03);
+  }
+}
 /* a scrim at the foot of the picture so the body's top edge doesn't hard-cut it */
 .pi-card__media::after {
   content: '';

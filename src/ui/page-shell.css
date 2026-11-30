@@ -37,19 +37,70 @@
   width: min(82%, 42rem);
   height: auto;
 }
-.poster__note {
-  /* at the top, under the header: the bottom edge belongs to the caption and
-     the tally */
-  position: absolute;
-  top: calc(var(--header-h) + var(--space-m));
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100% - 2 * var(--space-m));
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  color: var(--ink-40);
+/* The slabs are the model as it's found: unlit, in the page's own greys. A
+   floor takes its layer's colour while the scroll is on it (the same
+   city = cyan · room = coral · chip = lime as everywhere else) and the other
+   two step back; an exhibit's square is hollow until it's been seen. No note
+   says what's missing: the poster is the model here, not an apology for it. */
+.poster__floor {
+  --c: var(--cyan);
+  transition: opacity var(--t-base) var(--ease);
+}
+.poster__floor[data-layer='room'] {
+  --c: var(--coral);
+}
+.poster__floor[data-layer='chip'] {
+  --c: var(--lime);
+}
+.poster__floor[data-off] {
+  opacity: 0.4;
+}
+.poster__top,
+.poster__side,
+.poster__spot {
+  transition: fill var(--t-base) var(--ease), stroke var(--t-base) var(--ease);
+}
+.poster__top {
+  fill: color-mix(in srgb, var(--ink) 9%, var(--paper-2));
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.poster__side {
+  fill: color-mix(in srgb, var(--ink) 5%, var(--paper));
+}
+.poster__side--left {
+  fill: color-mix(in srgb, var(--ink) 2%, var(--paper));
+}
+.poster__floor[data-on] .poster__top {
+  fill: color-mix(in srgb, var(--c) 20%, var(--paper-2));
+  stroke: var(--c);
+}
+.poster__floor[data-on] .poster__side {
+  fill: color-mix(in srgb, var(--c) 11%, var(--paper));
+}
+.poster__floor[data-on] .poster__side--left {
+  fill: color-mix(in srgb, var(--c) 6%, var(--paper));
+}
+.poster__spot {
+  fill: var(--paper);
+  stroke: var(--ink-40);
+  stroke-width: 1.2;
+}
+.poster__floor[data-on] .poster__spot {
+  stroke: var(--c);
+}
+.poster__spot[data-seen] {
+  fill: var(--c);
+  stroke: var(--c);
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster__floor,
+  .poster__top,
+  .poster__side,
+  .poster__spot {
+    transition: none;
+  }
 }
 
 /* ---------- 3D on its way (SceneCanvas's Suspense fallback) ----------

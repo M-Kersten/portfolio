@@ -169,6 +169,11 @@
     justify-content: center;
     gap: var(--space-2xs);
   }
+  /* in the drawer there's room, and a thumb is what presses them: full size */
+  .nav__social .social__link {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
   .nav__toggle {
     display: inline-flex;
     align-items: center;

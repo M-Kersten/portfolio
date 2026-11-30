@@ -403,3 +403,40 @@ img {
   white-space: pre-wrap;
 }
 
+
+/* ---------- Touch targets ----------
+   Under a finger a control answers over at least 2.75rem (44px) each way,
+   whatever size it's drawn at: an unseen box centred on it, never smaller than
+   the control itself. Nothing is redrawn and nothing moves; a mouse keeps the
+   drawn edge as the edge. (::before, because .ui-link draws its hairline with
+   ::after. The CV sheet's links do the same in cv.css.) */
+@media (pointer: coarse) {
+  .btn,
+  .logo,
+  .find,
+  .sound-toggle,
+  .social__link,
+  .contact__social,
+  .footer__admin,
+  .guide__more,
+  .guide__reset {
+    position: relative;
+  }
+  .btn::before,
+  .logo::before,
+  .find::before,
+  .sound-toggle::before,
+  .social__link::before,
+  .contact__social::before,
+  .footer__admin::before,
+  .guide__more::before,
+  .guide__reset::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+}

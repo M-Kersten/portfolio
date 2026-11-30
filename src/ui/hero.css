@@ -892,6 +892,28 @@
 .guide__layer li button {
   cursor: pointer;
 }
+/* Under a finger the rows meet, so there's no gap between two exhibits to miss
+   into, and each is 1.5rem tall: the smallest target that still counts as one
+   (WCAG 2.5.8), across the ticket's whole width. Not the 2.75rem the buttons
+   get: ten rows that tall are taller than the ticket can be on a phone, and
+   the list would scroll inside it with nothing to say so (tried). The two
+   links at the foot stand a row apart for the same reason. A mouse keeps the
+   tight list. */
+@media (pointer: coarse) {
+  .guide__layer ul {
+    gap: 0;
+  }
+  .guide__layer li button,
+  .guide__dark {
+    min-height: 1.5rem;
+  }
+  .guide__foot {
+    row-gap: 1.6rem;
+    /* room for the last link's unseen target (base.css), so it doesn't hang
+       out of the ticket and give it a few pixels to scroll */
+    padding-bottom: 0.4rem;
+  }
+}
 .guide__layer li button:hover,
 .guide__layer li button:focus-visible {
   background: var(--surface-2);
