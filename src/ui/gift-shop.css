@@ -25,6 +25,7 @@
   position: relative;
   grid-column: 2;
   grid-row: 1 / span 2;
+  height: calc(100vh - var(--header-h));
   height: calc(100svh - var(--header-h));
   min-height: 30rem;
   max-height: 60rem;
@@ -131,11 +132,12 @@
   margin: 0;
 }
 
-@media (max-width: 900px), (orientation: portrait) {
+@media (max-width: 900px), (orientation: portrait), (max-height: 500px) {
   .shop {
     display: flex;
     flex-direction: column;
     /* one screen, the footer under it */
+    min-height: 100vh;
     min-height: 100svh;
   }
   .shop__text {
@@ -176,6 +178,31 @@
     width: 100%;
     max-width: 26rem;
     min-height: 3rem;
+  }
+}
+
+/* a phone held sideways: the words and the button beside the globe after all */
+@media (max-height: 500px) and (orientation: landscape) {
+  .shop {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 0;
+  }
+  .shop .section__title {
+    font-size: calc(var(--step-4) * var(--display-scale));
+  }
+  .shop__stand {
+    height: calc(100vh - var(--header-h));
+    height: calc(100svh - var(--header-h));
+    min-height: 0;
+    margin-inline: 0;
+    --hint: 2rem;
+  }
+  .shop__hint {
+    bottom: var(--space-2xs);
+  }
+  .shop__take {
+    padding-block: var(--space-s);
   }
 }
 
