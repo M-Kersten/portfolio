@@ -160,6 +160,20 @@ spread, and only shows through the lens round the cursor.
 | `page-turn` | the page turns over onto the next spread | a paper page turning, soft and quick |
 | `book-close` | after the last spread the book closes, to open again on the first | a hardcover closing softly, a gentle thump |
 
+## The workshop
+
+At the foot of the page your own drawing is heard as it gets up. No recordings
+of its own: it borrows five from the book and the bin, so replacing those
+changes them here as well.
+
+| File | When it's heard here |
+| --- | --- |
+| `page-turn` | the sheet drops away; higher as it comes back up |
+| `book-close` | the board lands flat on the bench, played lower |
+| `ball-bounce` | the drawing lands on the paper, or comes down from a jump, played lower |
+| `ball-flick` | you press it and it jumps, played lower |
+| `ball-pop` | an eye pops on, the second a little higher |
+
 ## Scavenger hunt
 
 In the ARCam close-up the park's creatures hide behind its pines and under its

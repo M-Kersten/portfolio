@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { site } from '../../content';
 import { returning, sceneStore, useSceneSelector } from '../../scene/store';
 import { BEAT_STEP, HOTSPOTS } from '../../scene/framing';
@@ -290,9 +290,21 @@ export function HeroStage() {
             <Scramble text={site.hero.name} delay={380} wrap />
           </h1>
           <p className="hero__sub">{site.hero.subheading}</p>
-          <button type="button" className="btn btn--ghost hero__tour" onClick={() => navigate(`/work/${tourNext}`)}>
-            {seenAny && tourNext !== EXHIBITS[0] ? 'Continue the tour' : 'Start the tour'} <span aria-hidden="true">→</span>
-          </button>
+          <div className="hero__ways">
+            <button type="button" className="btn btn--ghost" onClick={() => navigate(`/work/${tourNext}`)}>
+              {seenAny && tourNext !== EXHIBITS[0] ? 'Continue the tour' : 'Start the tour'} <span aria-hidden="true">→</span>
+            </button>
+            {/* on something you can hold up to your table, the toy version of
+                all this (GiftShopPage). Touch screens only (hero.css): on a
+                computer it's on the ticket and in the footer. */}
+            <Link className="btn btn--ghost hero__ar" to="/ar">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 5.2 14.6 7.8V12.6L10 15.2 5.4 12.6V7.8ZM5.4 7.8 10 10.4 14.6 7.8M10 10.4V15.2" />
+                <path d="M1 5V1H5M15 1H19V5M19 15V19H15M5 19H1V15" />
+              </svg>
+              AR<span className="visually-hidden">: stand it on your table</span>
+            </Link>
+          </div>
           {/* the other way in: down the page, a floor at a time */}
           <p className="hero__scroll" aria-hidden="true">
             <span className="hero__scroll-line" />

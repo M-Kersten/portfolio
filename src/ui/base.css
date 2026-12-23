@@ -418,6 +418,8 @@ img {
   .social__link,
   .contact__social,
   .footer__admin,
+  .footer__shop,
+  .bench__link,
   .guide__more,
   .guide__reset {
     position: relative;
@@ -429,6 +431,8 @@ img {
   .social__link::before,
   .contact__social::before,
   .footer__admin::before,
+  .footer__shop::before,
+  .bench__link::before,
   .guide__more::before,
   .guide__reset::before {
     content: '';

@@ -13,6 +13,7 @@ const cases = Array.isArray(raw) ? raw : (raw.cases ?? []);
 const urls = [
   `${SITE}/`,
   `${SITE}/projects`,
+  `${SITE}/ar`,
   `${SITE}/cv`,
   ...cases.filter((c) => !c.draft).map((c) => `${SITE}/work/${c.slug}`),
 ];

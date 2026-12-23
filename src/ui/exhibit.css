@@ -333,6 +333,25 @@
   color: var(--accent-ink);
   text-wrap: pretty;
 }
+/* the facts and the note, and the audio tour's words, which take their place
+   (and only their place: the label mustn't move) while they're out */
+.xl__about {
+  position: relative;
+  display: grid;
+  gap: inherit;
+}
+.xl__about > :is(.xl__facts, .xl__note) {
+  transition:
+    opacity var(--t-base) var(--ease),
+    visibility 0s;
+}
+.xl__about[data-spoken] > :is(.xl__facts, .xl__note) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--t-fast) var(--ease),
+    visibility 0s var(--t-fast);
+}
 .xl__facts {
   display: grid;
   gap: 0.4rem;
@@ -435,6 +454,12 @@
 }
 @keyframes xl-draw {
   from { stroke-dashoffset: 1600; }
+}
+/* the audio tour runs along it (VoiceLine.tsx) */
+.xl__line[data-on] polyline {
+  stroke-width: 1.5;
+  stroke-dasharray: none;
+  stroke-linejoin: round;
 }
 .xl__mark,
 .xl__mark-dot {

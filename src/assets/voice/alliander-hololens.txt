@@ -1,0 +1,23 @@
+[Exhibit 2. Alliander HoloLens suite.]
+
+So I joined the Alliander team when development was already reaching the end, and during the intake I said very confidently: no worries guys, I do UX all the time, so I’ll be able to do this.
+A small confession is that I’d never really done UX in a serious way before.
+Of course, I was able to place some buttons here and there, and some menus, and I learned about it.
+But there I was, hired, to my surprise, and a bit late to the party, with some promises to keep.
+
+So imposter syndrome came back again, and the team made it a little bit worse, in the best possible way.
+Because looking into the project, the architecture was very impressive to see, and everybody in the team was productive and competent, which I was not used to, honestly.
+And I was happy to just learn quickly, and I kind of had to.
+So I got familiar with Figma real quick.
+While I was still finding my way around the code base, I was already proposing some new designs to the team.
+
+And what we built, I think, was technically very impressive, but it just didn’t really hit the mark on usability.
+Like the HoloLens, it’s a really cool headset back in the day, and it could do quite a lot.
+But in practice it turned out to be kind of problematic, if you think about the whole user journey.
+The kit that we designed was laying on the shelf, but you have to actually reserve it, and get it, and set it up, doing some calibration steps.
+There’s a whole plan that you have to keep in mind before you can actually use the thing and share any results that you have.
+So every step was kind of a hurdle, and together it was just too many hurdles for the company to keep investing in it.
+
+If I would do it myself, I would just do this on an iPad and be done with the whole AR part of it.
+Still though, learning how to work with the Microsoft SDKs and the HoloLens setup, that was really helpful for me, to get out of my little Unity box that I was in back in the day.
+So my time here was short, but I learned a lot, and it’s all thanks to my co-workers here.

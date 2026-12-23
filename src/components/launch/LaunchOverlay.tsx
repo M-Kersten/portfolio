@@ -6,6 +6,7 @@ import { useLaunchCount } from '../../lib/launches';
 import { useEscape, useScrollLock } from '../../lib/page';
 import { LaunchHud } from './LaunchHud';
 import { VoiceNote } from '../exhibit/VoiceNote';
+import { useVoice } from '../exhibit/useVoice';
 
 // The game pulls in a second R3F canvas (the 3D rocket ship), so it's lazily
 // loaded — it can't reach the entry chunk and only fetches once someone has
@@ -27,6 +28,9 @@ const AsteroidsGame = lazy(() => import('./AsteroidsGame').then((m) => ({ defaul
 // guide is my countdown (src/assets/voice/next-launch.*, when it's recorded),
 // and it has two ways on: fly it now, in the simulator, or come and build it
 // (the contact desk).
+
+/** The panel's audio tour, once it's recorded. */
+const Countdown = () => <VoiceNote voice={useVoice('next-launch')} title="The next launch" label="Audio tour · the countdown" />;
 
 export function LaunchOverlay() {
   const launch = useSceneSelector((s) => s.launch);
@@ -71,10 +75,11 @@ export function LaunchOverlay() {
       document.body,
     );
 
-  // "Let's build it": off the pad and down to the contact desk
-  const toDesk = () => {
+  // "Let's build it": off the pad and down to the workshop at the foot of the
+  // page, where number 11 gets drawn
+  const toWorkshop = () => {
     sceneStore.setLaunch('idle');
-    requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('contact')?.scrollIntoView({ block: 'start' })));
+    requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('workshop')?.scrollIntoView({ block: 'start' })));
   };
 
   return createPortal(
@@ -108,12 +113,12 @@ export function LaunchOverlay() {
             spaceflight closely and watch every launch I have time for, so that’s how I think about building things. This one is still on
             the pad. Fly it in the simulator to see how it might go, or let’s build it for real and give it a place in the collection.
           </p>
-          <VoiceNote slug="next-launch" title="The next launch" label="Audio tour · the countdown" />
+          <Countdown />
           <div className="launch__row">
             <button type="button" className="btn launch__go" onClick={() => sceneStore.setLaunch('countdown')}>
               LAUNCH
             </button>
-            <button type="button" className="btn btn--ghost launch__build" onClick={toDesk}>
+            <button type="button" className="btn btn--ghost launch__build" onClick={toWorkshop}>
               Let’s build it <span aria-hidden="true">→</span>
             </button>
           </div>

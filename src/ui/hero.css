@@ -122,13 +122,35 @@
   /* Load boot — beat 3: rises in after the name has finished decoding (~0.93s). */
   animation: hero-sub-in var(--t-base) var(--ease) 1.05s both;
 }
-/* The way into the tour, under the line: the one thing in the title that's
+/* The way into the tour, under the line, and on a touch screen the way to stand
+   the toy of it on your own table: the only things in the title that are
    pressed (the title itself lets the pointer through to the model). */
-.hero__tour {
+.hero__ways {
+  display: flex;
+  gap: 0.6rem;
   margin-top: 1.6rem;
-  pointer-events: auto;
   /* Load boot — beat 4: after the line */
   animation: hero-sub-in var(--t-base) var(--ease) 1.4s both;
+}
+.hero__ways > * {
+  pointer-events: auto;
+}
+.hero__ar {
+  display: none;
+}
+@media (hover: none) {
+  .hero__ar {
+    display: inline-flex;
+  }
+}
+.hero__ar svg {
+  width: 1.35em;
+  height: 1.35em;
+  margin-block: -0.175em; /* taller than the word, not than the button */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
 }
 
 /* Under it, quietly: the page also scrolls. A short line a mark runs down,
@@ -310,7 +332,7 @@
     max-width: 21rem;
     font-size: var(--step-0);
   }
-  .hero__tour {
+  .hero__ways {
     margin-top: 0.8rem;
   }
   .hero__scroll {
@@ -337,7 +359,7 @@
   .hero__kicker,
   .hero__name,
   .hero__sub,
-  .hero__tour,
+  .hero__ways,
   .hero__scroll,
   .hero__scroll-line::after,
   .guide__cover-here,
@@ -897,7 +919,7 @@
    (WCAG 2.5.8), across the ticket's whole width. Not the 2.75rem the buttons
    get: ten rows that tall are taller than the ticket can be on a phone, and
    the list would scroll inside it with nothing to say so (tried). The two
-   links at the foot stand a row apart for the same reason. A mouse keeps the
+   lines at the foot stand a row apart for the same reason. A mouse keeps the
    tight list. */
 @media (pointer: coarse) {
   .guide__layer ul {
@@ -912,6 +934,19 @@
     /* room for the last link's unseen target (base.css), so it doesn't hang
        out of the ticket and give it a few pixels to scroll */
     padding-bottom: 0.4rem;
+  }
+  /* (the stamp's taller than the line it's beside, and has that gap to be tall in) */
+  .guide__all-ten {
+    margin-top: -0.5rem;
+  }
+}
+/* a narrow phone (360): the foot's lines set close, so that each stays one line */
+@media (max-width: 380px) {
+  .guide__foot :is(.guide__more, .guide__reset) {
+    letter-spacing: 0;
+  }
+  .guide__foot .guide__ways {
+    column-gap: 0.9rem;
   }
 }
 .guide__layer li button:hover,
@@ -993,6 +1028,7 @@
   font: inherit;
   font-size: var(--step--2);
   letter-spacing: 0.05em;
+  text-align: left;
   color: var(--ink-40);
   background: none;
   border: 0;
@@ -1011,7 +1047,13 @@
   padding-top: 0.55rem;
   border-top: 1px dashed rgba(234, 234, 234, 0.16);
 }
-.guide__more,
+/* (one line for the two ways out: a line more and the ticket scrolls on a phone) */
+.guide__ways {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.25rem;
+}
 .guide__reset {
   grid-column: 1;
   justify-self: start;
@@ -1023,8 +1065,8 @@
    own; arriving while it's out, straight away. */
 .guide__all-ten {
   grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
+  grid-row: 2;
+  align-self: end;
   padding: 0.3em 0.6em;
   font-size: 0.6rem;
   line-height: 1.4;

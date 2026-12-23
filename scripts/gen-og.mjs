@@ -10,21 +10,27 @@
 //   Merijn Kersten", or "From the collection"), its title and what it
 //   achieved, in the site's own type and the layer's colour.
 //   scripts/gen-pages.mjs points each project's page at its card.
+// · the gift shop's (public/og/ar.jpg): the toy globe, open. The two pictures
+//   the shop shows until the live globe has loaded are taken along with it
+//   (src/assets/shop/globe-shut.webp and globe-open.webp), from the same spot,
+//   so the one can take over from the other unseen.
 //
-// Run it after the hero, the model, a poster or a title changes, and commit
-// the results:
+// Run it after the hero, the model, a poster, a title or the globe changes, and
+// commit the results:
 //
-//   npm run og              both
+//   npm run og              all of them
 //   npm run og -- site      only the site's card
 //   npm run og -- projects  only the projects'
+//   npm run og -- shop      only the gift shop's, and its pictures
 //
 // It draws them in a browser, so it needs one: it uses the Chrome you have
-// installed, or the one at CHROME_PATH. The site's card runs the site itself
-// (a Vite dev server of its own) and needs WebGL.
+// installed, or the one at CHROME_PATH. The site's card and the shop's run the
+// site itself (a Vite dev server of its own) and need WebGL.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import sharp from 'sharp';
 import { loadExhibits } from './exhibits.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,7 +84,7 @@ const SEEN = order.slice(0, -1);
 /** What's only there to be used, on a live page: left out of the picture. The
  *  logo stays, on the hero rather than on the header's bar. */
 const LEAVE_OUT = `
-  .header__right, .hero__signals, .hero__tour, .hotspot__label, .nextsite-wrap, .scene-loading,
+  .header__right, .hero__signals, .hero__ways, .hotspot__label, .nextsite-wrap, .scene-loading,
   button[title="Open the dev tools"] { visibility: hidden !important; }
   .header { background: none !important; border-color: transparent !important; box-shadow: none !important;
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
@@ -87,12 +93,20 @@ const LEAVE_OUT = `
 /** How long the model gets to wake and settle before it's taken (ms). */
 const SETTLE = 12000;
 
-async function siteCard(browser) {
+/** Runs the site while `use` has something to take a picture of in it. */
+async function withSite(use) {
   const { createServer } = await import('vite');
   const server = await createServer({ root, logLevel: 'error', server: { host: '127.0.0.1', port: 5189 } });
   await server.listen();
-  const url = server.resolvedUrls.local[0];
   try {
+    await use(server.resolvedUrls.local[0]);
+  } finally {
+    await server.close();
+  }
+}
+
+const siteCard = (browser) =>
+  withSite(async (url) => {
     // twice the pixels, then down to size: the type stays crisp and the model
     // gets a little supersampling
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
@@ -134,18 +148,59 @@ async function siteCard(browser) {
     writeFileSync(join(root, 'public/og.jpg'), Buffer.from(jpeg, 'base64'));
     console.log('og.jpg');
     await ctx.close();
-  } finally {
-    await server.close();
-  }
-}
+  });
+
+/* ---------- the gift shop's card, and its pictures ---------- */
+
+const SHOP = join(root, 'src/assets/shop');
+/** The size of a picture (px a side): a big screen's stage is about 900 across. */
+const STILL = 1200;
+
+const shopCard = (browser) =>
+  withSite(async (url) => {
+    mkdirSync(SHOP, { recursive: true });
+    // the page asks for its pictures, so the first time there have to be some
+    for (const f of ['globe-shut.webp', 'globe-open.webp']) {
+      if (!existsSync(join(SHOP, f))) await sharp({ create: { width: 2, height: 2, channels: 4, background: '#0000' } }).webp().toFile(join(SHOP, f));
+    }
+    const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+    await page.goto(`${url}ar`, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.__globe, null, { timeout: 120000 }); // (GlobeView, dev only)
+    const shot = async (...how) => Buffer.from((await page.evaluate((a) => window.__globe.shot(...a), how)).split(',')[1], 'base64');
+    for (const pose of ['shut', 'open']) {
+      await sharp(await shot(pose, STILL, STILL)).webp({ quality: 82, alphaQuality: 90 }).toFile(join(SHOP, `globe-${pose}.webp`));
+      console.log(`shop/globe-${pose}.webp`);
+    }
+    const globe = (await sharp(await shot('open', 1400, 1400)).png().toBuffer()).toString('base64');
+    await page.setViewportSize({ width: 1200, height: 630 });
+    await page.setContent(shopHtml(globe), { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: join(out, 'ar.jpg'), type: 'jpeg', quality: 86 });
+    console.log('og/ar.jpg');
+    await page.close();
+  });
+
+const shopHtml = (globe) => `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; color: #eaeaea; background: radial-gradient(90% 110% at 72% 40%, #14222a 0%, #0a0d10 70%); }
+  img { position: absolute; width: 860px; right: -70px; top: -118px; }
+  .text { position: absolute; left: 72px; bottom: 68px; display: grid; gap: 20px; }
+  .kicker { font: 400 22px/1 Mono, monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(234,234,234,.75); }
+  h1 { font: 700 92px/.95 Oxanium, sans-serif; letter-spacing: -.02em; }
+  p { font: 400 30px/1.3 Grotesk, sans-serif; color: #5cf0f7; max-width: 400px; }
+  </style></head><body><img src="data:image/png;base64,${globe}" alt="">
+  <div class="text"><span class="kicker">Merijn Kersten</span><h1>The gift<br>shop</h1><p>Stand my work on your own table</p></div>
+  </body></html>`;
 
 /* ---------- the run ---------- */
 
 const only = process.argv[2];
 const exe = process.env.CHROME_PATH;
-const browser = await chromium.launch(exe ? { executablePath: exe } : { channel: 'chrome' });
-if (only !== 'projects') await siteCard(browser);
-if (only !== 'site') {
+// (software WebGL where there's no graphics card to draw it)
+const browser = await chromium.launch({ ...(exe ? { executablePath: exe } : { channel: 'chrome' }), args: ['--enable-unsafe-swiftshader'] });
+if (!only || only === 'site') await siteCard(browser);
+if (!only || only === 'shop') await shopCard(browser);
+if (!only || only === 'projects') {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   for (const c of cases) {
     await page.setContent(card(c), { waitUntil: 'load' });

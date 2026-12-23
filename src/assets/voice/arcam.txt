@@ -1,0 +1,17 @@
+[Exhibit 1. ARCam.]
+
+If you would ask me what my favourite project is to date, I would very quickly say ARCam.
+And when I’m trying to pin it down, I think it is because this was the first time that I had actual real tangible responsibility on delivering a project.
+
+So I was building the features, of course, but I was also setting up the installations a lot of the time.
+And I got to fly across the world to France, to Germany, to New York, all over the place to actually set these up myself.
+And with that comes added responsibility, because it has to work and you get to fix it along the way.
+Looking for a specific type of screw because it just was broken, and spending a day going through the city and finding the screws that you need, or the tape that you need, or going backstage to just fix one of these bugs that was just coming up that you didn’t expect.
+Those kinds of memories I still have a lot.
+
+And in the moment it’s a bit stressful, but looking back on it, I think I made a difference, at least there, for the event that we were showing off the ARCam, for example.
+And what helped a lot was the co-workers that I had.
+They were always enthusiastic, and we came up with a lot of creative solutions together.
+
+What this taught me the most, I think, is the value of Crashlytics, and being able to catch problems while they’re happening, and being able to respond quickly to these issues that you’re discovering.
+And I think that’s the real challenge, and I loved every bit of it.

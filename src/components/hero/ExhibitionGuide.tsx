@@ -19,7 +19,8 @@ import { ordinal, useAllTenNo, useTicketNo } from '../../lib/visit';
 // way there: the camera flies to it. Past the perforation, the stub is the
 // eleventh: once it's been hinted at, the next launch, which opens at ten;
 // then tearing it off takes you onto the pad to fly it. Under the list, the
-// way into the depot (the rest of the collection) and "start the tour over".
+// way into the depot (the rest of the collection), the gift shop, and "start
+// the tour over".
 // Pushing it back in turns it face up again, and so does a click anywhere
 // outside it.
 
@@ -350,11 +351,17 @@ export function ExhibitionGuide({
               {layer('room')}
               {layer('chip')}
               <div className="guide__foot">
-                <Link className="guide__more" to="/projects" onClick={onClose}>
-                  {/* (the arrow kept with the last word on a narrow ticket) */}
-                  {DEPOT_COUNT} more in the depot{'\u00a0'}
-                  <span aria-hidden="true">→</span>
-                </Link>
+                <div className="guide__ways">
+                  <Link className="guide__more" to="/projects" onClick={onClose}>
+                    {/* (the arrow kept with the last word on a narrow ticket) */}
+                    {DEPOT_COUNT} more in the depot{'\u00a0'}
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                  <Link className="guide__more" to="/ar" onClick={onClose}>
+                    gift shop{'\u00a0'}
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
                 {found > 0 && (
                   <button
                     type="button"

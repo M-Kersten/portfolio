@@ -1,13 +1,17 @@
-/* ---------- voice notes ----------
-   "Hear about this project": one quiet line that belongs to the project's
-   intro, under its outcome and above its buttons, so it reads as the project
-   in my own words rather than one more call to action. A small square play
-   mark in the layer colour, a short waveform that fills as the clip plays,
-   the label in the body face and the length beside it. No box: the buttons
-   below stay the strongest thing in the block. */
+/* ---------- the audio tour ----------
+   One quiet line that belongs to the project's intro, under its outcome and
+   above its buttons, so it reads as the project in my own words rather than
+   one more call to action: a small square play mark in the layer colour, the
+   recording's loudness in a few bars that fill as it plays, its name in the
+   body face and its length beside it. No box: the buttons below stay the
+   strongest thing in the block. (VoiceNote.tsx. The words it speaks are
+   further down; the line it runs along is with that line, in exhibit.css and
+   story.css.) */
 .voice {
   --voice-accent: var(--card-accent, var(--accent));
   display: flex;
+  align-items: center;
+  white-space: nowrap;
 }
 .voice__btn {
   display: inline-flex;
@@ -63,33 +67,185 @@
   background: color-mix(in srgb, var(--ink) 28%, transparent);
   transition: background-color var(--t-fast) var(--ease);
 }
-.voice__wave i[data-on] {
+.voice__wave i[data-on],
+.voice__wave i[data-now] {
   background: var(--voice-accent);
 }
-/* playing: the bars breathe, each a beat after the last */
-.voice[data-playing] .voice__wave i {
-  animation: voice-bob 0.9s ease-in-out infinite alternate;
+/* the bar it's at is as tall as my voice is loud, right now */
+.voice__wave i[data-now] {
+  height: calc(12% + var(--loud, 0) * 118%);
 }
-.voice[data-playing] .voice__wave i:nth-child(3n + 1) { animation-delay: -0.3s; }
-.voice[data-playing] .voice__wave i:nth-child(3n + 2) { animation-delay: -0.6s; }
-.voice[data-playing] .voice__wave i:nth-child(4n) { animation-duration: 0.7s; }
-@keyframes voice-bob {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(0.55); }
-}
-.voice__label {
+.voice__label,
+.voice__after {
   font-size: var(--step--1);
-  white-space: nowrap;
+}
+/* "· in my own words": pressed, they come out to be read */
+.voice__after {
+  color: var(--ink-60);
+}
+.voice__after::before {
+  content: '·';
+  margin: 0 0.4em;
+}
+.voice__after button {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+  transition:
+    color var(--t-fast) var(--ease),
+    text-decoration-color var(--t-fast) var(--ease);
+}
+.voice__after button:hover,
+.voice__after button:focus-visible,
+.voice__after button[aria-expanded='true'] {
+  color: var(--ink);
+  text-decoration-color: var(--voice-accent);
 }
 .voice__time {
+  margin-left: 0.65rem;
   font-family: var(--font-mono);
   font-size: var(--step--2);
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-40);
 }
+/* a narrow phone: the bars drawn finer, so that the row stays one line */
+@media (max-width: 400px) {
+  .voice__btn {
+    gap: 0.5rem;
+  }
+  .voice__wave {
+    gap: 1px;
+  }
+  .voice__wave i {
+    width: 1px;
+  }
+  .voice__time {
+    margin-left: 0.5rem;
+  }
+}
+@media (max-width: 340px) {
+  .voice__time {
+    display: none;
+  }
+}
+
+/* ---------- its words ----------
+   (VoiceWords.tsx.) They stand over the text they take the place of, in exactly
+   its room, a few lines at a time: what I've said is ink, the word I'm saying
+   takes the floor's colour, and what's still to come waits in the dark. When
+   I'm not talking they're all there to be read. They fade out at an edge only
+   where the text runs on past it (--over, --under). */
+.spoken {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: var(--ink-60);
+  animation: x-fade var(--t-base) var(--ease);
+}
+.spoken[data-playing] {
+  color: var(--ink-40);
+}
+.spoken__text {
+  position: relative;
+  height: 100%;
+  max-height: round(down, 100%, 1lh); /* (whole lines, no sliver of the next) */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--over, 0px), #000 calc(100% - var(--under, 0px)), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--over, 0px), #000 calc(100% - var(--under, 0px)), transparent);
+}
+.spoken__text::-webkit-scrollbar {
+  display: none;
+}
+/* the focus ring goes round the box: the fade would take it off the text's own
+   edge (a browser that can't do this keeps the ring it has) */
+@supports selector(:has(*)) {
+  .spoken__text:focus {
+    outline: none;
+  }
+  .spoken:has(.spoken__text:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: var(--radius-s);
+  }
+}
+.spoken p {
+  margin: 0 0 0.6em;
+  max-width: none;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.spoken p:last-child {
+  margin-bottom: 0;
+}
+/* the announcer, saying which stop this is: a label, not me */
+.spoken p[data-announcer] {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+/* (a copied passage has it once, without the copy that's read out) */
+.spoken .visually-hidden {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.spoken i {
+  font-style: normal;
+  cursor: pointer;
+  /* a word comes on at once, as it's said, and takes a moment to settle */
+  transition: color var(--t-slow) var(--ease);
+}
+.spoken i[data-is='said'] {
+  color: var(--ink);
+}
+.spoken i[data-is='now'] {
+  color: var(--card-accent, var(--accent));
+  transition-duration: 0s;
+}
+@media (hover: hover) {
+  .spoken i:hover {
+    color: var(--ink);
+    transition-duration: 0s;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .voice[data-playing] .voice__wave i {
+  .voice__wave i[data-now] {
+    height: calc(var(--b) * 100%);
+  }
+  .spoken {
     animation: none;
+  }
+  .spoken i {
+    transition: none;
+  }
+}
+
+/* Under a finger the two buttons answer over more than they're drawn at. */
+@media (pointer: coarse) {
+  .voice__btn,
+  .voice__after button {
+    position: relative;
+  }
+  .voice__btn::before,
+  .voice__after button::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 2.75rem;
+    transform: translateY(-50%);
   }
 }

@@ -6,7 +6,8 @@ import { useEffect, useRef, type RefObject } from 'react';
 // grows under the finger); down puts it away. The axis is decided on the first
 // few pixels of movement, and only a gesture this claims stops the page from
 // scrolling: a vertical drag in a label whose text still has somewhere to
-// scroll just scrolls it, the way a native sheet does.
+// scroll just scrolls it, the way a native sheet does. (One that starts on
+// something with a scroll of its own, [data-own-scroll], is that thing's.)
 
 type Dir = 1 | -1; // 1 = on to the next (the finger travels left), -1 = back
 
@@ -61,14 +62,15 @@ export function useSheetDrag(ref: RefObject<HTMLElement>, opts: Opts) {
       }
       const p = e.touches[0];
       const sc = o.current.scroller?.() ?? el;
+      const own = !!(e.target as Element | null)?.closest?.('[data-own-scroll]');
       s = {
         x: p.clientX,
         y: p.clientY,
         h: el.offsetHeight,
         axis: null,
         grab: !!(o.current.grab && (e.target as Element | null)?.closest?.(o.current.grab)),
-        top: sc.scrollTop <= 0,
-        end: sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2,
+        top: !own && sc.scrollTop <= 0,
+        end: !own && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2,
         pts: [{ x: p.clientX, y: p.clientY, t: e.timeStamp }],
       };
     };

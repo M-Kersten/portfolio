@@ -11,6 +11,7 @@
 //   rocket.glb  the Starship stack on the launch pad (rocket.tsx)
 //   car.glb     the Lightship Drive cars and their crown (room.tsx)
 //   creatures.glb  the park's creatures, for ARCam's photo game (critters.tsx)
+//   workshop.glb  the tools on the workbench in the footer (scene/workshop)
 // (and binoculars.gltf, the park's AR viewer, a whole scene rather than parts)
 //
 // maquetteLoaded() is all of them arriving: the opening dolly waits for it, so
@@ -65,6 +66,12 @@ const CREATURE_PARTS = [
   'orbitot', 'pinboo', 'pinboo_dot', 'cameleon', 'moletage', 'moletage_hill',
   'driftnot', 'driftnot_anchor', 'chatterkeet', 'chatterkeet_bubble', 'jerboost',
 ] as const;
+/** What lies about on the workbench at the foot of the page (build_workshop.py,
+ *  scene/workshop). Painted in vertex colours too, and shown in them. */
+const WORKSHOP_PARTS = [
+  'board', 'lamp_base', 'lamp_low', 'lamp_high', 'lamp_head', 'pencil_city', 'pencil_room', 'pencil_chip',
+  'pot', 'tape', 'rubber', 'ruler', 'knife', 'mug', 'offcuts',
+] as const;
 export type ChipKit = Record<(typeof CHIP_PARTS)[number], BufferGeometry>;
 export type TowerKit = Record<(typeof TOWER_PARTS)[number], BufferGeometry>;
 export type BlocksKit = Record<string, BufferGeometry | undefined>;
@@ -79,6 +86,7 @@ export type PhoneKit = Record<(typeof PHONE_PARTS)[number], BufferGeometry>;
 export type BooksKit = Record<(typeof BOOK_PARTS)[number], BufferGeometry>;
 export type MonitorKit = Record<(typeof MONITOR_PARTS)[number], BufferGeometry>;
 export type CreatureKit = Record<(typeof CREATURE_PARTS)[number], BufferGeometry>;
+export type WorkshopKit = Record<(typeof WORKSHOP_PARTS)[number], BufferGeometry>;
 
 /** gltfpack stores positions and normals as quantized integers and parks the
  *  scale that undoes it on the piece's node. Bake that back into plain floats
@@ -197,6 +205,8 @@ const books = modelFile('books.glb', BOOK_PARTS, 'books');
 const monitor = modelFile('monitor.glb', MONITOR_PARTS, 'monitor');
 // not part of maquetteLoaded(): nobody sees them before ARCam's close-up asks
 const creatures = modelFile('creatures.glb', CREATURE_PARTS, 'park creatures');
+// (nor these: they're at the foot of the page)
+const workshop = modelFile('workshop.glb', WORKSHOP_PARTS, "workshop's tools");
 
 /** The park's AR viewer (city.tsx): one self-contained glTF scene, loaded once.
  *  Each user takes a clone, since it re-materials and re-scales what it gets. */
@@ -238,3 +248,4 @@ export const usePhoneKit = phone.useKit;
 export const useBooksKit = books.useKit;
 export const useMonitorKit = monitor.useKit;
 export const useCreatureKit = creatures.useKit;
+export const useWorkshopKit = workshop.useKit;

@@ -248,6 +248,40 @@
   text-wrap: balance;
   color: var(--ink);
 }
+/* The audio tour's words stand where the headline does, nearly as large, for as
+   long as they're out (VoiceWords.tsx). */
+.xs__say {
+  position: relative;
+}
+.xs__say .xs__statement {
+  transition:
+    opacity var(--t-base) var(--ease),
+    visibility 0s;
+}
+.xs__say[data-spoken] .xs__statement {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--t-fast) var(--ease),
+    visibility 0s var(--t-fast);
+}
+.xs__say .spoken {
+  bottom: auto;
+  z-index: 4;
+  height: var(--head-h);
+}
+.xs__say .spoken__text {
+  scroll-margin-top: calc(var(--bar-h) + 0.5rem); /* (clear of the bar over the page) */
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: calc(var(--step-3) * var(--display-scale));
+  line-height: 1.2;
+}
+.xs__say .spoken p[data-announcer] {
+  margin-bottom: 0.9rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
 .xs__statement[data-size='m'] {
   font-size: var(--head-m);
 }
@@ -293,7 +327,7 @@
   padding: clamp(0.75rem, 2.4vh, 1.4rem) clamp(1rem, 4.7vw, 4.5rem) 1.1rem 0;
 }
 .xs__band .voice {
-  flex: 0 1 22rem;
+  flex: none;
 }
 .xs__adrift {
   align-self: stretch;
@@ -587,6 +621,38 @@ button.xs__pic-in {
   width: 50vw;
   height: 2px;
   background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 12px);
+}
+/* The voice, along the line: it takes the line's place while it speaks, held at
+   every stop (VoiceLine.tsx). */
+.xs__voice {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 2px;
+  overflow: visible;
+  pointer-events: none;
+  visibility: hidden;
+}
+.xs__voice polyline {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.xs__voice[data-on] {
+  visibility: visible;
+}
+/* (already speaking as the story opens, it's drawn in with the line) */
+.xs[data-enter='card'] .xs__voice,
+.xs[data-enter='open'] .xs__voice {
+  animation: xs-voice calc(var(--t-slow) * 1.6) var(--ease-in-out) var(--t-fast) both;
+}
+@keyframes xs-voice {
+  from { clip-path: inset(-1rem 100% -1rem 0); }
+  to { clip-path: inset(-1rem 0); }
+}
+.xs__line[data-on] {
+  background: linear-gradient(90deg, transparent calc(50vw - var(--pad-l)), var(--c) 50vw, transparent 0);
 }
 .xs__stops {
   display: grid;
@@ -918,6 +984,10 @@ button.xs__pic-in {
   }
   .xs__band .voice {
     margin-top: 1rem;
+  }
+  /* (here the headline has the room it needs and no more) */
+  .xs__say .spoken {
+    height: 100%;
   }
   /* the film, with the pictures stacked behind it: two off its right side,
      one far back under its left corner */
