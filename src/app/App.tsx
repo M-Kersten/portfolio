@@ -8,6 +8,7 @@ import { HomeLayout } from '../components/home/HomeLayout';
 import { NodeHud } from '../components/exhibit/NodeHud';
 import { NotFound } from '../components/shell/NotFound';
 import { CvPage } from '../components/pages/CvPage';
+import { GiftShopPage } from '../components/pages/GiftShopPage';
 import { ProjectsPage } from '../components/pages/ProjectsPage';
 import { ScrollToHash } from '../components/shell/ScrollToHash';
 import { UiSounds } from '../components/shell/UiSounds';
@@ -58,6 +59,7 @@ export function App() {
         </Route>
         <Route path="cv" element={<CvPage />} />
         <Route path="projects" element={<ProjectsPage />} />
+        <Route path="ar" element={<GiftShopPage />} />
       </Routes>
     </BrowserRouter>
   );

@@ -1,5 +1,5 @@
 // A page per project, so a shared /work/<slug> link previews as that project
-// (and the collection and the CV, as themselves):
+// (and the collection, the CV and the gift shop, as themselves):
 // after the build, dist/index.html is copied to dist/work/<slug>.html with its
 // title, description, canonical URL and share card (public/og/<slug>.jpg, see
 // gen-og.mjs) swapped in. GitHub Pages serves it for /work/<slug> directly, so
@@ -47,10 +47,12 @@ for (const c of cases) {
   writeFileSync(join(dist, 'work', `${c.slug}.html`), html);
   n++;
 }
-// …and the two pages of their own, so a link to them previews (and is
-// indexed) as itself rather than as the home page
+// …and the pages of their own, so a link to one previews (and is indexed) as
+// itself rather than as the home page. One with a card of its own
+// (public/og/<path>.jpg) wears it.
 const PAGES = [
   { path: 'projects', title: 'The collection — Merijn Kersten', description: 'Every project in one place: the ten exhibits in the model and the rest of the collection.' },
+  { path: 'ar', title: 'The gift shop — Merijn Kersten', description: 'It has one thing in it: the whole model as a toy globe, to stand on your own table with your phone.', alt: 'The toy globe, open: six rooms round a circuit board with a heart on it' },
   { path: 'cv', title: 'CV — Merijn Kersten', description: 'The CV of Merijn Kersten, creative technologist in Utrecht: AR, VR, games and digital twins.' },
 ];
 for (const pg of PAGES) {
@@ -62,7 +64,13 @@ for (const pg of PAGES) {
   html = meta(html, 'og:description', pg.description);
   html = meta(html, 'twitter:title', pg.title);
   html = meta(html, 'twitter:description', pg.description);
+  if (existsSync(join(dist, 'og', `${pg.path}.jpg`))) {
+    const image = `${SITE}/og/${pg.path}.jpg`;
+    html = meta(html, 'og:image', image);
+    html = meta(html, 'og:image:alt', pg.alt);
+    html = meta(html, 'twitter:image', image);
+  }
   html = html.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`);
   writeFileSync(join(dist, `${pg.path}.html`), html);
 }
-console.log(`pages — ${n} project pages with their own share cards, plus ${PAGES.map((pg) => '/' + pg.path).join(' and ')}`);
+console.log(`pages — ${n} project pages with their own share cards, plus ${PAGES.map((pg) => '/' + pg.path).join(', ')}`);

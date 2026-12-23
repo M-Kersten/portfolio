@@ -1,0 +1,190 @@
+/* The gift shop (/ar): the toy globe on its turntable, and the way to take it
+   with you. One screen: the words and the code on the left and the globe on the
+   right; on a phone the globe between the words and the button, taking whatever
+   height they leave, so the button is always on the first screen. The page's
+   ground is the collection's (.pc-stage). */
+
+.shop {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: var(--space-l);
+  padding-top: var(--header-h);
+}
+.shop__text {
+  align-self: end;
+  padding-top: var(--space-l);
+}
+.shop .section__title {
+  font-size: calc(var(--step-6) * var(--display-scale));
+}
+
+/* ---- the globe ---- */
+
+.shop__stand {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  height: calc(100svh - var(--header-h));
+  min-height: 30rem;
+  max-height: 60rem;
+  --hint: 3rem;
+}
+/* The picture, the live one's twin: it holds the place until that has drawn
+   itself, and stays if it never does. Both fit a square to the stage, over the
+   line under it (the hint). */
+.shop__still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: calc(100% - var(--hint));
+  object-fit: contain;
+  transition: opacity var(--t-base) var(--ease-in-out);
+}
+.shop__toy {
+  position: absolute;
+  inset: 0 0 var(--hint);
+  cursor: grab;
+  touch-action: pan-y; /* a finger going up or down is scrolling the page */
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  transition: opacity var(--t-base) var(--ease-in-out);
+}
+.shop__toy:active {
+  cursor: grabbing;
+}
+.shop__stand[data-up] .shop__toy {
+  opacity: 1;
+}
+/* (it goes once the live one is all the way in, so the ground never shows
+   through the two of them halfway) */
+.shop__stand[data-up] .shop__still {
+  opacity: 0;
+  transition-delay: var(--t-base);
+}
+.shop__toy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -0.5rem;
+  border-radius: var(--radius);
+}
+.shop__hint {
+  position: absolute;
+  inset: auto 0 var(--space-m);
+  margin: 0 auto;
+  line-height: 1.5;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--ink-40);
+  pointer-events: none;
+  animation: hero-sub-in var(--t-slow) var(--ease) 0.6s backwards;
+}
+
+/* ---- taking it with you ---- */
+
+.shop__take {
+  grid-column: 1;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  padding-block: var(--space-l);
+}
+/* A code is read dark on light, so this is the one light thing on the page. */
+.shop__code {
+  flex: none;
+  width: 8.75rem;
+  height: 8.75rem;
+  background: var(--ink);
+  border-radius: var(--radius);
+  shape-rendering: crispEdges;
+}
+.shop__code path {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 1;
+}
+.shop__how {
+  margin: 0;
+  max-width: 30ch;
+  color: var(--ink-60);
+}
+.shop__how b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.shop__address,
+.shop__size {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.04em;
+  line-height: 1.7;
+  color: var(--ink-40);
+}
+.shop__address {
+  display: block;
+  margin-top: 0.6rem;
+  overflow-wrap: anywhere;
+}
+.shop__size {
+  margin: 0;
+}
+
+@media (max-width: 900px), (orientation: portrait) {
+  .shop {
+    display: flex;
+    flex-direction: column;
+    /* one screen, the footer under it */
+    min-height: 100svh;
+  }
+  .shop__text {
+    align-self: stretch;
+    padding-top: var(--space-s);
+  }
+  .shop .pc__back {
+    margin-bottom: var(--space-2xs);
+  }
+  .shop .section__title {
+    font-size: calc(var(--step-5) * var(--display-scale));
+  }
+  .shop .section__lead {
+    margin-top: var(--space-xs);
+    font-size: var(--step-0);
+  }
+  .shop__stand {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 16rem;
+    max-height: none;
+    margin-inline: calc(-1 * var(--space-s));
+    --hint: 1.25rem;
+  }
+  .shop__hint {
+    bottom: 0;
+  }
+  .shop__take {
+    align-self: stretch;
+    padding-block: var(--space-s) var(--space-m);
+  }
+  .shop__take:has(.shop__go) {
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .shop__go {
+    justify-content: center;
+    width: 100%;
+    max-width: 26rem;
+    min-height: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop__still,
+  .shop__toy {
+    transition: none;
+  }
+  .shop__hint {
+    animation: none;
+  }
+}

@@ -96,12 +96,31 @@ model, with the shared helpers in `modelkit.py`:
 `src/scene/maquette/kit.ts` loads the files, and the layers give every part
 the site's own materials.
 
+One model isn't part of the maquette, and has a kit of its own (`ar_kit.py`):
+
+- `build_globe.py`: the toy globe in the gift shop (`/ar`), the whole maquette
+  as a thing to stand on your own table. Outside it's the City, on a racing
+  track; it opens like a flower, each petal is a room, and in the middle is the
+  Chip with a heart on it. The creatures live on it, in their own colours. It's
+  put together out of the other models, so they have to be built first, and it
+  carries its own colours, shade and movement, because a phone shows it without
+  the site. One 28-second act, going round (`GO`, `SHUT` and `LAND` are its
+  moments; `GlobeView.tsx` knows them too).
+
+  Three files come out: `globe-ar.usdz` for an iPhone, `globe-ar.glb` for an
+  Android phone, both unpacked because their viewers can't unpack anything, and
+  `globe.glb`, compressed like the rest, for the page. Google's limits for the
+  Android one are the tight ones: under 100,000 triangles (it's at 99,868), at
+  most 10 materials, 10 MB, and one animation. It's about 31 cm tall on a
+  table; that's `SIZE`.
+
 ## Rebuilding
 
 You need Python 3.11 with Blender as a module, and Node for `gltfpack`:
 
 ```sh
 python3.11 -m venv .venv-bpy && .venv-bpy/bin/pip install "bpy==4.5.*"
+.venv-bpy/bin/pip install usd-core pillow                    # only for the globe
 PYTHON=.venv-bpy/bin/python scripts/models/build.sh          # all of them
 PYTHON=.venv-bpy/bin/python scripts/models/build.sh tower    # just one
 ```

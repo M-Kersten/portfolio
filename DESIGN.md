@@ -287,6 +287,14 @@ On the pad, exhibit 11's label stands beside the rocket (under it on a phone), i
 
 A wrong address is a closed room: a label over the dimmed model, "This part of the exhibition isn't open yet", with the way back to the exhibition and to the collection. A shared link to the site previews as the site: the hero itself, rendered at the card's size (the exhibition's name, mine and the line under it beside the model, lit), with what's only there to be used on a live page left out (the nav, the ticket, the markers' names). A shared project link previews as its exhibit: the poster under "Exhibit 02 · Merijn Kersten", the title and the outcome (`npm run og` draws both; the build writes each project a page that points at its card).
 
+### The gift shop
+Every exhibition has one, and you leave through it: the footer of every page says so, the back of the ticket has a line for it, and on a touch screen there's a button beside the tour's (`/ar`, `GiftShopPage.tsx`). It's one screen with one thing in it: the whole model as a toy globe, on a turntable with a tick for every five degrees.
+
+- **The toy has colours of its own**, the only thing in the exhibition that does: the creatures in the greens and browns they were made in, a red heart, confetti. The model on the front page is a drawing of the work; this is the toy of it. The City, the Room and the Chip on it still wear cyan, coral and lime, and nothing outside the globe takes a colour from it.
+- **It goes through its act by itself** (28 seconds, `build_globe.py`): shut, off goes the rocket, open, everybody dances, shut again. The camera stands closer while it's shut and steps back as it opens. Dragging turns it, and left alone it turns slowly on its own. Pressing it squashes it, and it hurries on to the next part of the act. With reduced motion it stands open and still; it can be turned, and a press shuts it.
+- **Taking it with you** is one control, for what you're holding: a button on a phone that can do AR, a line that names the right browser on one that could, and on a computer a code to scan, dark on light because that's how a code is read, which makes it the one light thing on the site.
+- **It never waits for the 3D.** A picture of the globe in the same pose, from the same spot, is up first, and the live one takes over from it once it has drawn itself. Without WebGL the picture stays, open.
+
 ### Navigation
 - Space Mono links at `--ink-60`, brightening to `--ink` on hover or focus while a 1px accent hairline draws in under them from the left (`.ui-link`). Social icon links get a `--surface-2` hover fill. At 960px and below (phones, and a tablet held upright, where the row would wrap "What I / do"), nav becomes a full-width slide-down drawer (`translateY`) with hairline row dividers, sharing the chrome-lift shadow vocabulary.
 

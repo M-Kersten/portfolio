@@ -38,6 +38,11 @@ Useful while developing:
   link previews with the project's card (`public/og/<slug>.jpg`)
 - `/projects` — the collection: every project, the ten on display in the
   model and the rest from the depot
+- `/ar` — the gift shop: the model as a toy globe, live on a turntable. On a
+  phone its button stands the globe on your own table (Quick Look on an iPhone,
+  Scene Viewer on Android); on a computer there's a code to scan. The phone has
+  to be able to fetch the model, so the button only does something on the
+  deployed site
 - anything else — a closed room: "This part of the exhibition isn't open yet"
 - `/cv` — the CV as a web page (shown larger than paper size on a wide
   screen; the PDF isn't); `npm run cv` prints it to `public/cv.pdf`
@@ -58,6 +63,9 @@ The things you're most likely to want to change, and the file they live in.
 | A project's film loop or voice note | drop `<slug>.mp4` in `src/assets/loops/`, `<slug>.mp3` in `src/assets/voice/` |
 | A sound effect or ambient bed | `src/assets/sound/` (its README lists every name) |
 | A poster or share card | `public/posters/<slug>.jpg`, then `npm run og` (or `npm run og -- projects`) |
+| The toy globe in the gift shop: what's on it, its act and its size | `scripts/models/build_globe.py`, then `build.sh globe` (`scripts/models/README.md`) and `npm run og -- shop` for its pictures. If the act's times change, `GO`, `SHUT` and `LAND` in `src/scene/globe/GlobeView.tsx` have to follow |
+| How the globe is shown on its turntable, how it's turned, and what it sounds like | `HOME`, `SHUT_VIEW`, `OPEN_VIEW`, `IDLE`, `HURRY` and `CUES` in `src/scene/globe/GlobeView.tsx` |
+| The gift shop's words, and what each phone is offered | `src/components/pages/GiftShopPage.tsx`; which phone can do what is `src/lib/ar.ts` |
 | The site's own share card (the hero, rendered) | change the hero or the model, then `npm run og -- site`; what's left out of it and how lit the model is: `LEAVE_OUT` and `SEEN` in `scripts/gen-og.mjs` |
 | The CV | `src/content/cv.json` / `cv.nl.json`, then `npm run cv` |
 | The counters (the flights visitors have flown, the number on each visitor's ticket, the visitors who saw all ten), and keeping their free Supabase project from pausing | `docs/counters.md` (setup, SQL, what to do if they've gone dark); the client is `src/lib/counters.ts`, `launches.ts` and `visit.ts`; the daily keep-awake is `.github/workflows/keep-counter-awake.yml` |
@@ -141,7 +149,8 @@ src/
     launch/            the launch easter egg: LaunchOverlay (the pad's panel),
                        LaunchHud (the film's telemetry), AsteroidsGame (+
                        GameRocket, GameComms)
-    pages/             /projects (ProjectsPage, ProjectsIndex) and /cv
+    pages/             /projects (ProjectsPage, ProjectsIndex), /cv and /ar
+                       (GiftShopPage, and the code to scan in shopCode.ts)
   scene/
     Stage.tsx          lighting, fog, post-processing, scene root
     look.ts            the numbers behind the stage's look (LOOK)
@@ -154,6 +163,8 @@ src/
     store.ts           the tiny store the page and the 3D share (selected,
                        visited, the cue, the launch stage, returning visitor)
     launchPlan.ts      the launch's flight plan: timeline, engines, telemetry
+    globe/             GlobeView: the toy globe in the gift shop, a canvas of
+                       its own
     maquette/          the three-layer 3D world, one file per concern:
       index.tsx        composition root: stacks the layers, culls the far one
       city.tsx         City rig: skyline, windmill, park + ARCam, the tower
@@ -211,6 +222,7 @@ src/
   lib/                 small shared helpers: media.ts (phone, reduced motion,
                        touch), page.ts (tab title, scroll lock, Escape, stored
                        settings), sound.ts (the sound engine), youtube.ts,
+                       ar.ts (what a phone can do with the globe),
                        motion.ts (the motion numbers for code), useReveal,
                        useFocusTrap, useSheetDrag (the label's touch handling),
                        contours.ts (the timeline's canyon map), spring.ts
@@ -223,11 +235,12 @@ src/
 public/
   posters/<slug>.jpg   timeline/card artwork per project
   og.jpg               the site's share card: the hero, rendered (npm run og)
-  og/<slug>.jpg        each project's share card (npm run og)
+  og/<slug>.jpg        each project's share card, and the gift shop's (npm run og)
   textures/            optional real screenshots (room-screen / room-phone):
                        objects fall back to procedural looks
-  models/              the Blender models (built from scripts/models) and the
-                       park's binoculars
+  models/              the Blender models (built from scripts/models), the
+                       toy globe's two files for phones (globe-ar.usdz and
+                       globe-ar.glb) and the park's binoculars
   logos/               employer marks for the timeline tooltips
   profile/1..5.png     the About portrait frames
   profile/depth.png    the last frame's depth map: it's shown in relief (see profile/README.md)

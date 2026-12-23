@@ -1,6 +1,7 @@
-import { Component, Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Poster, SceneLoading } from './Poster';
+import { SceneBoundary } from './SceneBoundary';
 import { sceneStore, useSceneSelector } from '../../scene/store';
 import { type Hotspot } from '../../scene/framing';
 import { beatOfLayer } from './journey';
@@ -16,23 +17,6 @@ const CanvasScene = lazy(() => import('./CanvasScene'));
 // be had (see the render below for the states in between).
 
 const WORK_RE = /^\/work\/([^/]+)\/?$/;
-
-/** Anything the WebGL stack throws — no context for the renderer, a chunk that
- *  won't load, an error inside the scene, the effect composer choking on a lost
- *  context — lands on the poster. Uncaught, a render error unmounts the whole
- *  app and leaves a blank page. */
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch(error: unknown) {
-    console.warn('The 3D scene hit an error; showing the static poster.', error);
-  }
-  render() {
-    return this.state.failed ? <Poster /> : this.props.children;
-  }
-}
 
 export function SceneCanvas() {
   const location = useLocation();
@@ -91,7 +75,7 @@ export function SceneCanvas() {
   return (
     <div className="scene-canvas">
       {webgl === null ? null : webgl && !lost ? (
-        <SceneBoundary>
+        <SceneBoundary fallback={<Poster />}>
           <Suspense fallback={<SceneLoading />}>
             <CanvasScene frameloop={frameloop} onActivate={onActivate} onLost={onLost} />
           </Suspense>
