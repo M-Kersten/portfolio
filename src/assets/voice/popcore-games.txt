@@ -9,8 +9,7 @@ So at Popcore I realised pretty quickly that I was a bit underqualified for the 
 So I put in the extra effort, more than my colleagues had to.
 I just had to keep up with the tech stack and everything that came natural to a lot of people that I worked with.
 
-I was proud of all the games that I made, and for every game.
-The statistics though, the analytics, they never quite landed.
+I was proud of all the games that I made, and for every game, the statistics though, the analytics, they never quite landed.
 Like, it was the number that decided if we went on with development, or you have to kind of kill your darlings, right?
 So I ended up on more stable titles that we could develop new features for, and those were doing very well, and needed new features.
 And that was also a different way of developing my skill set.
