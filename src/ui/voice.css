@@ -157,7 +157,8 @@
   position: relative;
   height: 100%;
   max-height: round(down, 100%, 1lh); /* (whole lines, no sliver of the next) */
-  overflow: hidden auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
   font-size: var(--step-0);
