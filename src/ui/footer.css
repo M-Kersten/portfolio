@@ -345,6 +345,9 @@
 /* Or one above the other: what it is, the sheet, and under your thumb the
    pencils, or the label of what's standing. */
 @media (max-width: 60rem) and (min-height: 32.01rem), (max-width: 40rem) {
+  .footer {
+    scroll-margin-top: 1.25rem; /* (or its first line's right up against the header) */
+  }
   .bench__inner {
     --sheet: min(100cqw - 2 * var(--space-m), 40rem);
     grid-template-columns: var(--sheet);
