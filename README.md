@@ -38,6 +38,10 @@ Useful while developing:
   link previews with the project's card (`public/og/<slug>.jpg`)
 - `/projects` — the collection: every project, the ten on display in the
   model and the rest from the depot
+- `#workshop`, the foot of `/`, `/projects` and `/ar` — the workshop: draw
+  something and it stands up. A drawing travels in a link
+  (`/?idea=…&called=…&eyes=1#workshop`), which is also what's in the mail it's
+  sent with
 - `/ar` — the gift shop: the model as a toy globe, live on a turntable. On a
   phone its button stands the globe on your own table (Quick Look on an iPhone,
   Scene Viewer on Android); on a computer there's a code to scan. The phone has
@@ -68,6 +72,12 @@ The things you're most likely to want to change, and the file they live in.
 | The toy globe in the gift shop: what's on it, its act and its size | `scripts/models/build_globe.py`, then `build.sh globe` (`scripts/models/README.md`) and `npm run og -- shop` for its pictures. If the act's times change, `GO`, `SHUT` and `LAND` in `src/scene/globe/GlobeView.tsx` have to follow |
 | How the globe is shown on its turntable, how it's turned, and what it sounds like | `HOME`, `SHUT_VIEW`, `OPEN_VIEW`, `IDLE`, `HURRY` and `CUES` in `src/scene/globe/GlobeView.tsx` |
 | The gift shop's words, and what each phone is offered | `src/components/pages/GiftShopPage.tsx`; which phone can do what is `src/lib/ar.ts` |
+| What the pencil draws by itself in the workshop (the footer), and what it writes | `DOODLES` and `YOUR_TURN` in `src/components/workshop/doodles.ts`; its pace and the pauses in `src/scene/workshop/hand.ts` |
+| How long before a drawing gets up by itself, and before an empty sheet goes back to the show | `QUIET`, `FILLS` and `BORED` in `src/components/workshop/Sheet.tsx` (`bench-fill` in `src/ui/footer.css` has to take as long as `FILLS`) |
+| How a drawing stands up: when the paper drops, when it lands, how it bounces | `UP`, `FLAT`, `LANDS` and the curves under them in `src/scene/workshop/plan.ts` |
+| How a drawing gets round: how thick its lines are, how full it fills | `ROPE`, `PIPE` and `AIR` in `src/scene/workshop/inflate.ts`; its colours in `Toy.tsx`, the pencils' on paper in `INKS` in `src/components/workshop/bench.ts` |
+| The stick-on eyes and the cloth label | `src/scene/workshop/Extras.tsx`; where the eyes go on a drawing is worked out at the end of `inflate.ts` |
+| What lies on the bench, and where | `places` in `src/scene/workshop/plan.ts`; the things themselves: `scripts/models/build_workshop.py`, then `build.sh workshop` |
 | The site's own share card (the hero, rendered) | change the hero or the model, then `npm run og -- site`; what's left out of it and how lit the model is: `LEAVE_OUT` and `SEEN` in `scripts/gen-og.mjs` |
 | The CV | `src/content/cv.json` / `cv.nl.json`, then `npm run cv` |
 | The counters (the flights visitors have flown, the number on each visitor's ticket, the visitors who saw all ten), and keeping their free Supabase project from pausing | `docs/counters.md` (setup, SQL, what to do if they've gone dark); the client is `src/lib/counters.ts`, `launches.ts` and `visit.ts`; the daily keep-awake is `.github/workflows/keep-counter-awake.yml` |
@@ -110,6 +120,7 @@ The things you're most likely to want to change, and the file they live in.
 | Which words of a story's headline take the floor's colour | `statementParts` in `src/content/exhibits.ts` |
 | The collection's title and line (its counts come from the content) | `components/pages/ProjectsPage.tsx` |
 | The launch pad's panel (exhibit 11) | `components/launch/LaunchOverlay.tsx` |
+| The workshop ("Yours is next", "That's me practising", "Give it eyes", the label of what you made) | `components/workshop/Workshop.tsx`, `Sheet.tsx` (under the paper) and `Label.tsx`; the mail a drawing goes out with, and what that asks: `mailWith` in `post.ts` |
 | The "not open yet" page | `components/shell/NotFound.tsx` |
 | The timeline's "scroll through time", "now →", "The collection" | `components/timeline/Timeline.tsx` |
 
@@ -153,6 +164,12 @@ src/
     launch/            the launch easter egg: LaunchOverlay (the pad's panel),
                        LaunchHud (the film's telemetry), AsteroidsGame (+
                        GameRocket, GameComms)
+    workshop/          the bench at the foot of the page: Workshop (its
+                       layout, and the scene behind it), Sheet (the paper:
+                       drawing, turning, the buttons), Label (the pencils, and
+                       the label of what's standing), bench.ts (what's on the
+                       sheet and whose it is; the page and the scene share it),
+                       doodles.ts, post.ts (the link, the mail, what's kept)
     pages/             /projects (ProjectsPage, ProjectsIndex), /cv and /ar
                        (GiftShopPage, and the code to scan in shopCode.ts)
   scene/
@@ -169,6 +186,12 @@ src/
     launchPlan.ts      the launch's flight plan: timeline, engines, telemetry
     globe/             GlobeView: the toy globe in the gift shop, a canvas of
                        its own
+    workshop/          the bench, a canvas of its own too: WorkshopScene,
+                       Tools (the board, pencils, lamp and the rest), Toy (a
+                       drawing, standing), inflate.ts (what makes it round),
+                       Extras (the eyes, the cloth label), plan.ts (where
+                       things are and when they move), act.ts (what's going on
+                       from frame to frame), hand.ts (the pencil by itself)
     maquette/          the three-layer 3D world, one file per concern:
       index.tsx        composition root: stacks the layers, culls the far one
       city.tsx         City rig: skyline, windmill, park + ARCam, the tower
@@ -229,6 +252,9 @@ src/
                        recording's words and loudness, and the wave they
                        make of a line), youtube.ts,
                        ar.ts (what a phone can do with the globe),
+                       sketch.ts (a drawing as a few points, and as a link),
+                       watchContext.ts (a WebGL canvas that's lost for good),
+                       mark.ts (the logo's shapes),
                        motion.ts (the motion numbers for code), useReveal,
                        useFocusTrap, useSheetDrag (the label's touch handling),
                        contours.ts (the timeline's canyon map), spring.ts

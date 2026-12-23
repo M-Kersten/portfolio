@@ -1404,9 +1404,9 @@ export function AsteroidsGame({ onExit }: { onExit: () => void }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onExit, phase]);
 
-  const contact = () => {
+  const toWorkshop = () => {
     onExit();
-    setTimeout(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }), 80);
+    setTimeout(() => document.getElementById('workshop')?.scrollIntoView({ behavior: 'smooth' }), 80);
   };
 
   return (
@@ -1562,7 +1562,7 @@ export function AsteroidsGame({ onExit }: { onExit: () => void }) {
               <button type="button" className="btn" onClick={() => restartRef.current()}>
                 Iterate
               </button>
-              <button type="button" className="btn" onClick={contact}>
+              <button type="button" className="btn" onClick={toWorkshop}>
                 Build the real one with me
               </button>
             </div>

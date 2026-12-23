@@ -93,6 +93,15 @@ model, with the shared helpers in `modelkit.py`:
   build only those while you work on them (`build_creatures.py pinboo`), but
   ship the file with all seven.
 
+- `build_workshop.py`, with the creatures' kit: what lies on the workbench at
+  the foot of the page. A drawing board with a clip, a balanced-arm lamp in
+  four pieces (the site poses them, so the arms' lengths, `ARM`, are in
+  `Tools.tsx` too), a pencil for each floor, and the odds and ends round them.
+  Greys apart from the pencils, painted in vertex colours that are shown as
+  they are. A unit is a tenth of the sheet of paper's width. It ships as
+  `public/models/workshop.glb`, which loads as you get near the foot of a page;
+  `src/scene/workshop` sets it out.
+
 `src/scene/maquette/kit.ts` loads the files, and the layers give every part
 the site's own materials.
 

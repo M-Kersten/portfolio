@@ -75,10 +75,11 @@ export function LaunchOverlay() {
       document.body,
     );
 
-  // "Let's build it": off the pad and down to the contact desk
-  const toDesk = () => {
+  // "Let's build it": off the pad and down to the workshop at the foot of the
+  // page, where number 11 gets drawn
+  const toWorkshop = () => {
     sceneStore.setLaunch('idle');
-    requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('contact')?.scrollIntoView({ block: 'start' })));
+    requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('workshop')?.scrollIntoView({ block: 'start' })));
   };
 
   return createPortal(
@@ -117,7 +118,7 @@ export function LaunchOverlay() {
             <button type="button" className="btn launch__go" onClick={() => sceneStore.setLaunch('countdown')}>
               LAUNCH
             </button>
-            <button type="button" className="btn btn--ghost launch__build" onClick={toDesk}>
+            <button type="button" className="btn btn--ghost launch__build" onClick={toWorkshop}>
               Let’s build it <span aria-hidden="true">→</span>
             </button>
           </div>

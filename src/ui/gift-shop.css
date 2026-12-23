@@ -92,7 +92,7 @@
   gap: var(--space-m);
   padding-block: var(--space-l);
 }
-/* A code is read dark on light, so this is the one light thing on the page. */
+/* A code is read dark on light, so this is light where the rest of the page isn't. */
 .shop__code {
   flex: none;
   width: 8.75rem;

@@ -1,14 +1,409 @@
-/* Footer. */
-
-/* ---------- Footer ---------- */
+/* The foot of the page: the workshop (components/workshop), a bench where the
+   next project gets started, and along the front edge of it the small print. */
 
 .footer {
-  padding-block: var(--space-l);
   border-top: 1px solid var(--hairline);
+  background: var(--dots-ink) var(--paper);
+}
+
+/* ---------- The workshop ---------- */
+
+.bench {
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.bench__scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
+.bench[data-up] .bench__scene {
+  opacity: 1;
+}
+.bench__inner {
+  /* The board the sheet's clipped to sticks out round it by this much of the
+     sheet's width (BOARD in scene/workshop/plan.ts, and the model itself). */
+  --board: 0.035;
+  --sheet: min(44cqw, 38rem, 68svh); /* (no vh for older browsers: whatever knows cqw knows svh) */
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sheet);
+  gap: var(--space-xl);
+  align-items: end;
+  /* the lamp has to fit in over the sheet, and the front of the bench under it */
+  padding-block: calc(var(--sheet) * 0.27 + 1rem) clamp(7.5rem, 20svh, 11rem);
+}
+.bench__say {
+  /* its words are to be read; everything between them is still the bench's */
+  pointer-events: none;
+  min-height: 28rem;
+}
+.bench__say a,
+.bench__say button,
+.bench__say input,
+.bench__say label {
+  pointer-events: auto;
+}
+.bench .xl__no {
   font-family: var(--font-mono);
+}
+.bench .section__title {
+  margin-top: var(--space-xs);
+  white-space: nowrap; /* (next to it there's only air, and a lamp) */
+}
+/* The noise it's written out of is wider than it is, and mustn't break it in two. */
+.bench .scramble__live:has(.scramble__rest) {
+  white-space: pre;
+}
+.bench .section__lead {
+  text-wrap: balance;
+}
+/* the label stands where the words were */
+.bench[data-stage='stands'] .section__lead {
+  display: none;
+}
+
+/* What to do. The pencils lie side by side, and the one you've picked sticks
+   out: in its floor's colour, where the others are waiting for theirs. */
+.bench__pens {
+  display: grid;
+  justify-items: start;
+  margin: var(--space-m) 0 0;
+  padding: 0;
+  border: 0;
+}
+.bench__pen {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+.bench__pencil {
+  flex: none;
+  width: 4.5rem;
+  margin-right: 0.9rem;
+  fill: none;
+  stroke: var(--ink-60);
+  stroke-width: 1;
+  transition: transform var(--t-base) var(--ease), stroke var(--t-fast) var(--ease), fill var(--t-fast) var(--ease);
+}
+.bench__pen-name {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  font-size: var(--step-0);
+  color: var(--ink);
+}
+.bench__pen-about {
   font-size: var(--step--1);
   color: var(--ink-60);
-  background: var(--paper);
+}
+.bench__pen:hover .bench__pencil {
+  stroke: var(--pen);
+  transform: translateX(0.3rem);
+}
+.bench__pen input:checked + .bench__pencil {
+  stroke: var(--pen);
+  transform: translateX(0.9rem);
+}
+.bench__pen input:checked + .bench__pencil .bench__pencil-body {
+  fill: var(--pen);
+}
+.bench__pen input:focus-visible + .bench__pencil {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+  border-radius: 2px;
+}
+
+@media (pointer: coarse) {
+  .bench__pen {
+    min-height: 2.75rem;
+  }
+}
+
+/* The label of what's standing. It's there once that's landed. */
+.bench[data-up][data-stage='stands'] .bench__part {
+  animation: bench-label var(--t-slow) var(--ease) 0.9s both;
+}
+@keyframes bench-label {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+.bench__name {
+  display: block;
+  width: min(100%, 26rem);
+  height: calc(var(--step-4) * 1.25); /* (whatever size it's written in) */
+  margin: var(--space-s) 0 0;
+  padding: 0 0 0.1em;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.15;
+  transition: border-color var(--t-fast) var(--ease);
+}
+.bench__name[data-long='bit'] {
+  font-size: var(--step-2);
+}
+.bench__name[data-long='very'] {
+  font-size: var(--step-1);
+}
+.bench__name::placeholder {
+  color: var(--ink-40);
+  opacity: 1;
+}
+.bench__name:hover,
+.bench__name:focus {
+  border-color: var(--accent);
+}
+.bench__name:focus {
+  outline: none;
+  box-shadow: 0 1px 0 var(--accent);
+}
+.bench__by {
+  margin: var(--space-s) 0 0;
+  font-size: var(--step-0);
+  color: var(--ink);
+}
+.bench__small {
+  max-width: 44ch;
+  margin: var(--space-2xs) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.6;
+  color: var(--ink-60);
+}
+.bench__pens + .bench__small {
+  margin-top: var(--space-m);
+}
+.bench__do + .bench__small {
+  margin-top: var(--space-s);
+}
+.bench__small a {
+  color: var(--accent-ink);
+}
+.bench__do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-m);
+  margin-top: var(--space-m);
+}
+.bench__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* The sheet. The scene draws its own right over it; this one's what you get
+   before that's here, or without it. */
+.bench__place {
+  container: sheet / inline-size;
+  position: relative;
+  width: calc(100% * (1 - 2 * var(--board)));
+  margin-left: calc(100% * var(--board));
+}
+.bench__sheet {
+  position: relative;
+  aspect-ratio: 10 / 7;
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.bench__paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+}
+/* (it goes once the scene's own is there, which fades in behind it) */
+.bench[data-up] .bench__paper {
+  opacity: 0;
+  transition: opacity 0.3s linear 0.4s;
+}
+/* under the pencil, where its point is */
+.bench[data-up][data-stage='draws'] .bench__sheet {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Ccircle cx='4.5' cy='4.5' r='2' fill='%2327333a'/%3E%3C/svg%3E") 4 4, crosshair;
+}
+.bench[data-up][data-stands] .bench__sheet {
+  cursor: grab;
+}
+.bench[data-up][data-stands] .bench__sheet:active {
+  cursor: grabbing;
+}
+/* a thumb on its way down the page gets past it, until it has the pencil */
+.bench[data-stage='show'] .bench__sheet,
+.bench[data-stage='stands'] .bench__sheet,
+.bench[data-sent] .bench__sheet {
+  touch-action: pan-y;
+}
+.bench__tools {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 2.9rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m);
+}
+.bench__tools .bench__small {
+  margin: 0;
+}
+.bench__tools .bench__link {
+  color: var(--ink-60);
+}
+.bench__tools .bench__link:hover,
+.bench__tools .bench__link:focus-visible {
+  color: var(--ink);
+}
+/* no room for it beside the other two, and it's there when you draw on */
+@container sheet (max-width: 34rem) {
+  .bench__tools {
+    gap: var(--space-s);
+  }
+  .bench[data-stage='stands'] .bench__over {
+    display: none;
+  }
+}
+/* and on the smallest phones the buttons themselves have to breathe in */
+@container sheet (max-width: 19rem) {
+  .bench__tools {
+    gap: var(--space-2xs);
+  }
+  .bench__tools .btn {
+    padding-inline: 0.75em;
+    letter-spacing: 0.04em;
+  }
+}
+/* it fills up while you're thinking, and then it's done */
+.bench__tools .btn[data-filling] {
+  animation: bench-fill 2.4s linear both;
+}
+@keyframes bench-fill {
+  from {
+    background-size: 0% 100%, auto;
+  }
+  to {
+    background-size: 100% 100%, auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bench[data-up][data-stage='stands'] .bench__part {
+    animation: none;
+  }
+  .bench__scene,
+  .bench__pencil,
+  .bench__name,
+  .bench[data-up] .bench__paper {
+    transition: none;
+  }
+}
+
+/* On a small laptop the pot of pencils stands close to the words. */
+@container (max-width: 72rem) {
+  .bench__say .bench__small {
+    max-width: 38ch;
+  }
+}
+
+/* A phone on its side: as big a sheet as there's screen under the header, with
+   its buttons, and the pencils next to it. */
+@media (max-height: 32rem) and (min-width: 40.01rem) {
+  .bench__inner {
+    --sheet: min(44cqw, max(15rem, 1.5 * (100svh - 10rem)));
+    gap: var(--space-l);
+    padding-block: calc(var(--sheet) * 0.27) 5.5rem;
+  }
+  .bench__say {
+    min-height: 24rem;
+  }
+  .bench__tools {
+    top: calc(100% + 2.2rem);
+  }
+  @container (max-width: 44rem) {
+    .bench__say {
+      min-height: 28rem;
+    }
+  }
+}
+
+/* Or one above the other: what it is, the sheet, and under your thumb the
+   pencils, or the label of what's standing. */
+@media (max-width: 60rem) and (min-height: 32.01rem), (max-width: 40rem) {
+  .bench__inner {
+    --sheet: min(100cqw - 2 * var(--space-m), 40rem);
+    grid-template-columns: var(--sheet);
+    justify-content: center;
+    align-items: start;
+    gap: 0;
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  .bench__say {
+    display: contents;
+  }
+  .bench__say .bench__small {
+    max-width: 44ch;
+  }
+  .bench[data-stage='stands'] .section__lead {
+    display: block;
+  }
+  .bench .section__title {
+    white-space: normal;
+  }
+  .bench__place {
+    order: 1;
+    width: auto;
+    margin: calc(var(--sheet) * 0.27) calc(var(--sheet) * var(--board)) 0;
+  }
+  /* (as high for the one as for the other, or the page would jump) */
+  .bench__part {
+    order: 2;
+    min-height: 18rem;
+  }
+  .bench__pens {
+    margin-top: var(--space-s);
+  }
+  .bench__tools {
+    position: static;
+    min-height: 2.75rem;
+    margin: 1.5rem 0 0 calc(var(--sheet) * var(--board) * -1);
+  }
+}
+
+@container (max-width: 21rem) {
+  .bench__part {
+    min-height: 21.5rem;
+  }
+}
+
+/* ---------- The front of the bench ---------- */
+
+/* A rule along it, as at the head of a section: a mark every 48px, and a longer
+   one every fifth. */
+.footer__edge {
+  position: relative;
+  border-top: 1px solid var(--line-strong);
+  background:
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 240px) left top / 100% 10px no-repeat,
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 48px) left top / 100% 5px no-repeat,
+    var(--paper-2);
 }
 .footer__inner {
   display: flex;
@@ -16,6 +411,10 @@
   gap: var(--space-s) var(--space-m);
   align-items: center;
   justify-content: space-between;
+  padding-block: 1.9rem 1.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-60);
 }
 
 /* The way out (GiftShopPage.tsx). */
