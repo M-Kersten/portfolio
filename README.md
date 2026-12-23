@@ -72,7 +72,7 @@ The things you're most likely to want to change, and the file they live in.
 | The toy globe in the gift shop: what's on it, its act and its size | `scripts/models/build_globe.py`, then `build.sh globe` (`scripts/models/README.md`) and `npm run og -- shop` for its pictures. If the act's times change, `GO`, `SHUT` and `LAND` in `src/scene/globe/GlobeView.tsx` have to follow |
 | How the globe is shown on its turntable, how it's turned, and what it sounds like | `HOME`, `SHUT_VIEW`, `OPEN_VIEW`, `IDLE`, `HURRY` and `CUES` in `src/scene/globe/GlobeView.tsx` |
 | The gift shop's words, and what each phone is offered | `src/components/pages/GiftShopPage.tsx`; which phone can do what is `src/lib/ar.ts` |
-| What the pencil draws by itself in the workshop (the footer), and what it writes | `DOODLES` and `YOUR_TURN` in `src/components/workshop/doodles.ts`; its pace and the pauses in `src/scene/workshop/hand.ts` |
+| What the pencil draws by itself in the workshop (the footer), and what it writes | `DOODLES` and `DRAW_HERE` in `src/components/workshop/doodles.ts`; its pace and the pauses in `src/scene/workshop/hand.ts` |
 | How long before a drawing gets up by itself, and before an empty sheet goes back to the show | `QUIET`, `FILLS` and `BORED` in `src/components/workshop/Sheet.tsx` (`bench-fill` in `src/ui/footer.css` has to take as long as `FILLS`) |
 | How a drawing stands up: when the paper drops, when it lands, how it bounces | `UP`, `FLAT`, `LANDS` and the curves under them in `src/scene/workshop/plan.ts` |
 | How a drawing gets round: how thick its lines are, how full it fills | `ROPE`, `PIPE` and `AIR` in `src/scene/workshop/inflate.ts`; its colours in `Toy.tsx`, the pencils' on paper in `INKS` in `src/components/workshop/bench.ts` |
@@ -120,7 +120,7 @@ The things you're most likely to want to change, and the file they live in.
 | Which words of a story's headline take the floor's colour | `statementParts` in `src/content/exhibits.ts` |
 | The collection's title and line (its counts come from the content) | `components/pages/ProjectsPage.tsx` |
 | The launch pad's panel (exhibit 11) | `components/launch/LaunchOverlay.tsx` |
-| The workshop ("Yours is next", "That's me practising", "Give it eyes", the label of what you made) | `components/workshop/Workshop.tsx`, `Sheet.tsx` (under the paper) and `Label.tsx`; the mail a drawing goes out with, and what that asks: `mailWith` in `post.ts` |
+| The workshop ("Draw your idea" and why it's there, "This is an example", "Make it 3D", "What is it?") | `components/workshop/Workshop.tsx`, `Sheet.tsx` (under the paper) and `Label.tsx`; the mail a drawing goes out with, and what that asks: `mailWith` in `post.ts` |
 | The "not open yet" page | `components/shell/NotFound.tsx` |
 | The timeline's "scroll through time", "now →", "The collection" | `components/timeline/Timeline.tsx` |
 

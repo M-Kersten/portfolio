@@ -1,7 +1,7 @@
 // The pencil, drawing by itself: my own doodles while nobody's at the bench,
 // and a sketch that came in a link, drawn again the way it was.
 import type { Bench } from '../../components/workshop/bench';
-import { DOODLES, YOUR_TURN } from '../../components/workshop/doodles';
+import { DOODLES, DRAW_HERE } from '../../components/workshop/doodles';
 import { curve, lengthOf, type Sketch } from '../../lib/sketch';
 import type { Act } from './act';
 import { UP } from './plan';
@@ -99,7 +99,7 @@ export class Hand {
     bench.put([]);
     yield* this.wait(0.3);
     bench.asks = true;
-    yield* this.draw(bench, YOUR_TURN, 0.9);
+    yield* this.draw(bench, DRAW_HERE, 0.9);
     yield* this.wait(3);
     bench.asks = false;
   }

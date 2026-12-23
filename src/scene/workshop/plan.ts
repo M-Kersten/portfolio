@@ -46,7 +46,7 @@ export function places({ left, right, u }: Plan): { lamp: Spot; pot: Spot; lying
   if (left < 4 || u < 38) return { lamp: [6.3 + Math.min(1.4, right), -1.4], pot: [-8.5 - left, 1], lying: u > 45 ? [rubber] : [] };
   return {
     lamp: [-6.75, -1.1],
-    pot: [-8.25, 0.9],
+    pot: [-8.1, 0.9],
     lying: [
       rubber,
       ['ruler', -13.4, 5, 0.05],

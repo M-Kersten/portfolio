@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { EXHIBIT_COUNT, NEXT_LAUNCH_NO } from '../../content/exhibits';
 import { useReducedMotion } from '../../lib/media';
 import { useWebGLSupport } from '../../lib/useWebGLSupport';
 import { planOf, type Plan } from '../../scene/workshop/plan';
@@ -13,11 +12,14 @@ import { Sheet } from './Sheet';
 
 const WorkshopScene = lazy(() => import('../../scene/workshop/WorkshopScene'));
 
-// The workshop: where the exhibition ends and the next one starts. Exhibit 11's
-// label on the launch pad says it's "still in the workshop", and this is that:
-// a bench at the foot of the page with a sheet of paper on it. You draw what
-// you have in mind, the paper drops away, and your drawing's still standing
-// there, round, for you to turn. Then you name it and send it to me.
+// The workshop, at the foot of the page: a way to start a project with me for
+// who'd rather draw it than write it down. A bench with a sheet of paper on it.
+// You draw what you have in mind, the paper drops away, and your drawing's still
+// standing there, in 3D, for you to turn. Then you say what it is and send it to
+// me. ("Let's build it", on the launch pad, comes out here too.)
+//
+// What it says is plain on purpose: what this is, why I put it here, what a
+// button does. The fun's in what happens on the bench.
 //
 // The words and the sheet are the page's; what's on the bench is the scene
 // behind them (scene/workshop), which lines itself up with the box kept free
@@ -94,16 +96,17 @@ export function Workshop() {
       )}
       <div className="container bench__inner">
         <div className="bench__say">
-          <p className="xl__no">
-            <b>{NEXT_LAUNCH_NO}</b> of {EXHIBIT_COUNT} · still in the workshop
-          </p>
+          <p className="section__kicker">Start a project</p>
           <h2 className="section__title">
-            <Scramble text="Yours is next" wrap />
+            <Scramble text="Draw your idea" wrap />
           </h2>
-          <p className="section__lead">Draw what you have in mind. Badly is fine, it stands up anyway.</p>
-          <div className="bench__part">{yours && look.up ? <Label bench={bench} look={look} eyes={look.eyes && !plain} /> : <Intro bench={bench} look={look} />}</div>
+          <p className="section__lead">
+            Some ideas are easier to draw than to explain in an email, so I put a drawing board here. Send me a rough sketch and we can
+            talk about building it.
+          </p>
+          <div className="bench__part">{yours && look.up ? <Label bench={bench} /> : <Intro bench={bench} look={look} />}</div>
           <p className="visually-hidden" role="status">
-            {yours && look.up && 'It’s standing.'}
+            {yours && look.up && 'Your sketch is ready to send.'}
           </p>
         </div>
         <Sheet ref={sheet} bench={bench} look={look} still={still} plain={plain} />

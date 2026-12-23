@@ -17,7 +17,7 @@ export function Footer() {
           </span>
           {!inTheShop && (
             <Link className="footer__shop ui-link" to="/ar">
-              Exit through the gift shop
+              See the model in AR
             </Link>
           )}
           {/* the way into the CMS; nofollow so crawlers don't chase a sign-in wall */}

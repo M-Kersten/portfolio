@@ -60,7 +60,7 @@ export function mailWith(bench: Bench, fits = FITS): string {
   const lines = [
     'Hi Merijn,',
     '',
-    `I drew this on your workbench${called ? ` and it’s called ${called}` : ''}:`,
+    'I have an idea for a project. This is a sketch of it:',
     linkTo(bench, fits),
     '',
     'What it should do:',
@@ -70,7 +70,7 @@ export function mailWith(bench: Bench, fits = FITS): string {
     'When I’d need it:',
     '',
   ];
-  const mail = `mailto:${site.contact.email}?subject=${encodeURIComponent(called || 'An idea for number 11')}&body=${encodeURIComponent(lines.join('\r\n'))}`;
+  const mail = `mailto:${site.contact.email}?subject=${encodeURIComponent(called ? `Project idea: ${called}` : 'Project idea')}&body=${encodeURIComponent(lines.join('\r\n'))}`;
   // (a long name in letters a link has to spell out leaves the drawing less room)
   return mail.length > LONGEST_MAIL && fits > 200 ? mailWith(bench, fits - 100) : mail;
 }

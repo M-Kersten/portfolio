@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { capabilities, LAYER_VAR, site } from '../../content';
-import { lengthOf, type Pen, type Sketch } from '../../lib/sketch';
+import type { Pen } from '../../lib/sketch';
 import type { Bench, Look } from './bench';
 import { linkTo, LONGEST_NAME, mailWith } from './post';
 
@@ -15,7 +15,7 @@ export function Intro({ bench, look }: { bench: Bench; look: Look }) {
   return (
     <>
       <fieldset className="bench__pens">
-        <legend className="visually-hidden">Which pencil to draw with</legend>
+        <legend className="bench__why">Each pencil is a kind of work I do:</legend>
         {FLOORS.map(({ layer, name, about }, i) => (
           <label key={layer} className="bench__pen" style={{ '--pen': LAYER_VAR[layer] } as CSSProperties}>
             <input
@@ -35,7 +35,7 @@ export function Intro({ bench, look }: { bench: Bench; look: Look }) {
         ))}
       </fieldset>
       <p className="bench__small">
-        Rather in words?{' '}
+        Prefer to write?{' '}
         <a className="ui-link" href={`mailto:${site.contact.email}`}>
           {site.contact.email}
         </a>
@@ -55,20 +55,8 @@ function Pencil() {
   );
 }
 
-/** Which floors it's made of, by how much was drawn with each pencil. */
-function madeOf(sketch: Sketch) {
-  const by = [0, 0, 0];
-  for (const l of sketch) by[l.pen] += lengthOf(l.at) + 20;
-  const all = by[0] + by[1] + by[2];
-  const order = [0, 1, 2].filter((i) => by[i]).sort((a, b) => by[b] - by[a]);
-  const names = order.map((i) => FLOORS[i].name);
-  if (order.length === 1) return `All ${names[0]}`;
-  if (order.length === 3 && by[order[0]] < all * 0.5) return 'A bit of everything';
-  return `Mostly ${names[0]}, some ${names.slice(1).join(' and ')}`;
-}
-
-/** What's standing there: its label, for you to finish, and the way to me. */
-export function Label({ bench, look, eyes }: { bench: Bench; look: Look; eyes: boolean }) {
+/** What's standing there, in your own words, and the way to me. */
+export function Label({ bench }: { bench: Bench }) {
   const [name, setName] = useState(bench.name);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -87,22 +75,14 @@ export function Label({ bench, look, eyes }: { bench: Bench; look: Look; eyes: b
           setName(e.target.value);
           bench.told();
         }}
-        placeholder="Name it"
-        aria-label="Name it"
+        placeholder="What is it?"
+        aria-label="What is it?"
         maxLength={LONGEST_NAME}
         autoComplete="off"
         spellCheck={false}
         enterKeyHint="done"
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       />
-      <p className="bench__by">
-        You and {site.brand}, {new Date().getFullYear()}
-      </p>
-      <p className="bench__small" role="status">
-        {madeOf(bench.sketch)}.
-        <br />
-        Pencil on paper, {look.lines === 1 ? 'one line' : `${look.lines} lines`}.{eyes && ' Eyes by me.'}
-      </p>
       <div className="bench__do">
         <a className="btn" href={mailWith(bench)}>
           Send it to me <span aria-hidden="true">→</span>
@@ -111,7 +91,9 @@ export function Label({ bench, look, eyes }: { bench: Bench; look: Look; eyes: b
           {copied ? 'Copied' : 'Copy the link'}
         </button>
       </div>
-      <p className="bench__small">To {site.contact.email}, with a link that puts it back on this bench.</p>
+      <p className="bench__small">
+        Opens an email to {site.contact.email} with a link to your sketch. Add what it should do and who it’s for.
+      </p>
     </>
   );
 }

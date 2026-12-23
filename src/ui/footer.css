@@ -38,7 +38,7 @@
 .bench__say {
   /* its words are to be read; everything between them is still the bench's */
   pointer-events: none;
-  min-height: 28rem;
+  min-height: 29.5rem; /* (as high with the label in it as with the pencils) */
 }
 .bench__say a,
 .bench__say button,
@@ -46,11 +46,10 @@
 .bench__say label {
   pointer-events: auto;
 }
-.bench .xl__no {
-  font-family: var(--font-mono);
+.bench .section__kicker {
+  margin-bottom: var(--space-xs);
 }
 .bench .section__title {
-  margin-top: var(--space-xs);
   white-space: nowrap; /* (next to it there's only air, and a lamp) */
 }
 /* The noise it's written out of is wider than it is, and mustn't break it in two. */
@@ -58,11 +57,9 @@
   white-space: pre;
 }
 .bench .section__lead {
-  text-wrap: balance;
-}
-/* the label stands where the words were */
-.bench[data-stage='stands'] .section__lead {
-  display: none;
+  max-width: 44ch;
+  font-size: var(--step-0); /* (it explains, so it's read rather than looked at) */
+  line-height: 1.55;
 }
 
 /* What to do. The pencils lie side by side, and the one you've picked sticks
@@ -73,6 +70,12 @@
   margin: var(--space-m) 0 0;
   padding: 0;
   border: 0;
+}
+.bench__why {
+  padding: 0;
+  margin-bottom: var(--space-2xs);
+  font-size: var(--step--1);
+  color: var(--ink-60);
 }
 .bench__pen {
   display: flex;
@@ -168,11 +171,6 @@
 .bench__name:focus {
   outline: none;
   box-shadow: 0 1px 0 var(--accent);
-}
-.bench__by {
-  margin: var(--space-s) 0 0;
-  font-size: var(--step-0);
-  color: var(--ink);
 }
 .bench__small {
   max-width: 44ch;
@@ -319,7 +317,7 @@
 /* On a small laptop the pot of pencils stands close to the words. */
 @container (max-width: 72rem) {
   .bench__say .bench__small {
-    max-width: 38ch;
+    max-width: 40ch;
   }
 }
 
@@ -332,14 +330,14 @@
     padding-block: calc(var(--sheet) * 0.27) 5.5rem;
   }
   .bench__say {
-    min-height: 24rem;
+    min-height: 28rem;
   }
   .bench__tools {
     top: calc(100% + 2.2rem);
   }
   @container (max-width: 44rem) {
     .bench__say {
-      min-height: 28rem;
+      min-height: 32rem;
     }
   }
 }
@@ -360,9 +358,6 @@
   }
   .bench__say .bench__small {
     max-width: 44ch;
-  }
-  .bench[data-stage='stands'] .section__lead {
-    display: block;
   }
   .bench .section__title {
     white-space: normal;

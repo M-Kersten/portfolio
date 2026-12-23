@@ -151,13 +151,18 @@ export const Sheet = forwardRef<HTMLDivElement, { bench: Bench; look: Look; stil
         onPointerLeave={leave}
       />
       <div className="bench__tools">
-        {!yours && <p className="bench__small">That’s me practising. Touch the sheet and the pencil’s yours.</p>}
+        {!yours && (
+          <p className="bench__small">
+            This is an example. <br />
+            Press the sheet to draw your own.
+          </p>
+        )}
         {yours && look.lines > 0 && (
           <>
             {/* (one button, that says the other thing once it's stood up: pressed
                 from the keyboard, the focus stays where it is) */}
             <button type="button" className="btn btn--ghost" data-filling={filling || undefined} onClick={() => (bench.skip(), bench.set({ up: drawing }))}>
-              {drawing ? 'Stand it up' : 'Keep drawing'}
+              {!drawing ? 'Keep drawing' : plain ? 'Done' : 'Make it 3D'}
             </button>
             {drawing && (
               <button type="button" className="bench__link ui-link" onClick={() => (bench.undo(), wait())}>
@@ -166,7 +171,7 @@ export const Sheet = forwardRef<HTMLDivElement, { bench: Bench; look: Look; stil
             )}
             {look.up && !plain && (
               <button type="button" className="btn btn--ghost" onClick={() => bench.set({ eyes: !look.eyes })}>
-                {look.eyes ? 'Eyes off' : 'Give it eyes'}
+                {look.eyes ? 'Remove eyes' : 'Add eyes'}
               </button>
             )}
             <button type="button" className="bench__link bench__over ui-link" onClick={() => bench.clear()}>

@@ -38,7 +38,7 @@ export class Bench {
   held = false;
   /** How often you've poked it. */
   poked = 0;
-  /** I've written that it's your turn: come near and the pencil's yours. */
+  /** I've written "draw here": come near and the pencil's yours. */
   asks = false;
   /** Goes up whenever the paper changes, for whoever has a copy of it. */
   painted = 0;
