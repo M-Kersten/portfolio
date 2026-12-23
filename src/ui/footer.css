@@ -38,7 +38,7 @@
 .bench__say {
   /* its words are to be read; everything between them is still the bench's */
   pointer-events: none;
-  min-height: 29.5rem; /* (as high with the label in it as with the pencils) */
+  min-height: 30rem; /* (as high with the label in it as with the pencils) */
 }
 .bench__say a,
 .bench__say button,
@@ -140,7 +140,7 @@
   display: block;
   width: min(100%, 26rem);
   height: calc(var(--step-4) * 1.25); /* (whatever size it's written in) */
-  margin: var(--space-s) 0 0;
+  margin: var(--space-m) 0 0;
   padding: 0 0 0.1em;
   border: 0;
   border-bottom: 1px solid var(--line-strong);
@@ -330,7 +330,7 @@
     padding-block: calc(var(--sheet) * 0.27) 5.5rem;
   }
   .bench__say {
-    min-height: 28rem;
+    min-height: 28.5rem;
   }
   .bench__tools {
     top: calc(100% + 2.2rem);
@@ -372,7 +372,8 @@
     order: 2;
     min-height: 18rem;
   }
-  .bench__pens {
+  .bench__pens,
+  .bench__name {
     margin-top: var(--space-s);
   }
   .bench__tools {
