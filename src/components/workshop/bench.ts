@@ -81,6 +81,7 @@ export class Bench {
     const s = this.sent;
     if (!s) return;
     this.sent = null;
+    this.drop();
     this.put(s);
     this.told();
   }
@@ -88,13 +89,19 @@ export class Bench {
   take() {
     this.skip();
     if (this.look.who === 'you') return;
+    this.drop();
     this.put([]);
     this.set({ who: 'you', up: false, eyes: false });
+  }
+  /** It's nobody's for a moment: it lies by the board till there's a hand over the sheet. */
+  private drop() {
+    this.tip.over = this.tip.down = false;
   }
   /** A clean sheet, and no hard feelings. */
   clear() {
     this.sent = null;
     this.name = '';
+    this.drop();
     this.put([]);
     this.set({ up: false, eyes: false });
   }
