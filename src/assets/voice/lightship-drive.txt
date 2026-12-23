@@ -1,0 +1,21 @@
+[Exhibit 6. Lightship Drive.]
+
+So getting this game to run was quite hectic.
+It was my first real multiplayer project, and it’s the kind that actually had to deliver, because it was supposed to be running on a trade show floor.
+And I already knew Niantic’s Lightship SDK for augmented reality pretty well by then, but the multiplayer part was something new for me that I hadn’t touched before.
+So the trick for this was getting every phone to agree on where the racetrack exactly sits in the room, like on the table, and also keeping it there, stable.
+And then keeping all the players connected.
+
+So at the office it went great, of course.
+We tested, we raced, and everything was synced.
+And then the day came that we had to test it on the show floor, and then we had major problems.
+And it wasn’t just me scratching my head.
+The actual Niantic developers were there, that had built the multiplayer features themselves, came over to help us bug fix, but they couldn’t even find out what was going on.
+
+So the show had to go on.
+So a creative solution here was: if your connection dropped, which was the actual issue that we were running into, a pop-up would appear saying, like, you won, now hand the phone back, congratulations, everybody’s a winner, and the next person gets a turn.
+It was a solution that worked for the day, and in the end we managed to fix it, of course.
+
+But when it all runs, and the end result is so cool, like seeing these little cars racing across the table, there was a crowd actually watching this, and being able to see the race happening.
+It felt like a really cool game to just play and to see.
+Really proud of this one.

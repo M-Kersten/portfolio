@@ -1,0 +1,21 @@
+[Exhibit 8. Amsterdam AI guides.]
+
+While I was working at Philips, I worked with some AI avatars, and that had been a success.
+So at Rebels I wanted to create something similar, and I had some spare hours in the week, so I proposed this prototype.
+You could meet people in the city of Amsterdam and hear their story, and hear it from them, people that were actually living there.
+Well, sort of.
+
+This was the prototype.
+It was the idea of sharing, like, hey, this is what we can do using augmented reality.
+But it was also back in the day when every AI capability felt like a little fireworks show.
+I guess I wanted to cram in as many of these little AI features as possible, and the project itself was just not really worth investing in more.
+
+What I got out of it, though, is doing a project in a really professional way from start to finish.
+So making a proposal, planning all the steps that we were gonna take, doing the architecture, the user experience, actually delivering, and then the whole outside world part of it too.
+So the marketing and the tutorials, blog posts to write about it.
+So that experience was actually really useful to have.
+And it got a lot of views, so that’s nice.
+
+But then still, it made me a lot more discerning about where AI should be used, what the boundaries are.
+And one of them is very clear to me now, which is human connection.
+And that’s something that you can’t replace.

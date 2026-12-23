@@ -2,14 +2,17 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSPropert
 import { caseWhen, roleFor, site, type CaseStudy } from '../../content';
 import { exhibitNo, pad2, paragraphs, seeAlso, statementParts } from '../../content/exhibits';
 import { filmCaption } from '../../content/films';
-import { loopFor, picturesFor, voiceFor } from '../../content/media';
+import { loopFor, picturesFor } from '../../content/media';
 import { asset } from '../../lib/asset';
 import { useMediaQuery } from '../../lib/media';
 import { EASE, MOTION } from '../../lib/motion';
 import { useSheetDrag } from '../../lib/useSheetDrag';
 import { youtubeEmbed, youtubeStart } from '../../lib/youtube';
+import { StoryLine } from './VoiceLine';
 import { VoiceNote } from './VoiceNote';
+import { VoiceWords } from './VoiceWords';
 import { PlayMark, Player, SHEET, enterAttr, walkIn, type Dir, type From, type Place } from './parts';
+import { type Voice } from './useVoice';
 
 // The story: a project, in full. From a page (the chronology, the collection,
 // search) the card that was clicked has already been the label, so a project
@@ -32,6 +35,10 @@ import { PlayMark, Player, SHEET, enterAttr, walkIn, type Dir, type From, type P
 // The stage over the line is the same height for every project, so walking
 // from one to the next the line stays where it is and what's on it changes
 // (and where one does need more room, the line glides to it).
+//
+// While the audio tour plays the stage is my voice's: its words stand where the
+// headline does, nearly as large, lighting up as I say them, and the line under
+// it carries the voice off past the stops (VoiceLine.tsx).
 //
 // Behind all that the project's pictures float, at three depths: its gallery
 // if it has one, otherwise frames from its film (content/media.ts, stills).
@@ -89,6 +96,7 @@ export function Story({
   next,
   position,
   backTo,
+  voice,
   reduced,
   turning,
   onClose,
@@ -110,6 +118,7 @@ export function Story({
   position?: { at: number; of: number };
   /** Where closing goes back to ("the chronology"), for the way back's words. */
   backTo?: string;
+  voice: Voice;
   reduced: boolean;
   /** A walk is leaving: 1 on to the next, -1 back. */
   turning: Dir | 0;
@@ -157,6 +166,15 @@ export function Story({
   const [loaded, setLoaded] = useState(false);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const tell = (func: string, args: unknown[] = []) => frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+  // (one of the two talks at a time: the film goes quiet when the audio tour
+  // starts, and turning the film's sound on stops the tour)
+  useEffect(() => {
+    if (!voice.playing || !sound) return;
+    tell('mute');
+    setSound(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voice.playing]);
+  const spoken = voice.open ? voice.script : null; // the audio tour's words are out
   const sheet = useMediaQuery(SHEET);
   const rootRef = useRef<HTMLDivElement>(null);
   const statementRef = useRef<HTMLParagraphElement>(null);
@@ -201,7 +219,7 @@ export function Story({
     };
     fit();
     const seen = new ResizeObserver(fit);
-    if (el.parentElement) seen.observe(el.parentElement);
+    if (el.parentElement?.parentElement) seen.observe(el.parentElement.parentElement); // (the column it's in)
     return () => seen.disconnect();
   }, [outcome]);
 
@@ -238,7 +256,7 @@ export function Story({
   // The pictures: the project's own first, then frames from its film. Any of
   // them opens full-size.
   const pics = picturesFor(study);
-  const hasVoice = Boolean(voiceFor(study.slug));
+  const hasVoice = voice.audio !== null;
   // (the audio tour stands where the furthest two would drift to)
   const wide = (caption?.length ?? 0) > CAPTION_BESIDE ? WIDE_LONG_CAPTION : WIDE;
   const slots = (sheet ? UPRIGHT : wide.filter((s) => !hasVoice || (s !== 'e' && s !== 'f'))).slice(0, pics.length);
@@ -379,29 +397,27 @@ export function Story({
               {study.credit && <span className="xs__credit">{study.credit}</span>}
             </div>
             <div className="xs__lead">
-              {/* (the headline's block, to measure it against) */}
-              <span ref={blockRef} className="xs__block" aria-hidden="true" />
-              <p ref={statementRef} className="xs__statement">
-                <span className="visually-hidden">{outcome}</span>
-                {outcome &&
-                  words.map(({ word, lit }, i) => (
-                    <Fragment key={i}>
-                      <span className="xs__w" aria-hidden="true">
-                        <span style={{ '--i': i } as CSSProperties}>
-                          {lit > 0 && <em>{word.slice(0, lit)}</em>}
-                          {word.slice(lit)}
-                        </span>
-                      </span>{' '}
-                    </Fragment>
-                  ))}
-              </p>
+              <div className="xs__say" data-spoken={spoken ? '' : undefined}>
+                {/* (the headline's block, to measure it against) */}
+                <span ref={blockRef} className="xs__block" aria-hidden="true" />
+                <p ref={statementRef} className="xs__statement">
+                  <span className="visually-hidden">{outcome}</span>
+                  {outcome &&
+                    words.map(({ word, lit }, i) => (
+                      <Fragment key={i}>
+                        <span className="xs__w" aria-hidden="true">
+                          <span style={{ '--i': i } as CSSProperties}>
+                            {lit > 0 && <em>{word.slice(0, lit)}</em>}
+                            {word.slice(lit)}
+                          </span>
+                        </span>{' '}
+                      </Fragment>
+                    ))}
+                </p>
+                {spoken && <VoiceWords voice={voice} script={spoken} title={study.title} reduced={reduced} />}
+              </div>
               <div className="xs__band">
-                <VoiceNote
-                  key={`voice-${study.slug}`}
-                  slug={study.slug}
-                  title={study.title}
-                  label="Audio tour · in my own words"
-                />
+                <VoiceNote voice={voice} title={study.title} after="in my own words" />
                 {adrift.length > 0 && <div className="xs__adrift">{adrift.map(picture)}</div>}
               </div>
             </div>
@@ -440,6 +456,7 @@ export function Story({
                         onClick={() => {
                           if (sound) tell('mute');
                           else {
+                            voice.hush();
                             tell('unMute');
                             tell('setVolume', [100]);
                           }
@@ -463,7 +480,7 @@ export function Story({
           </section>
 
           <section className="xs__route">
-            <span ref={lineRef} className="xs__line" aria-hidden="true" />
+            <StoryLine voice={voice} lineRef={lineRef} reduced={reduced} sheet={sheet} />
             <ol className="xs__stops" style={{ '--cols': cols } as CSSProperties}>
               <li className="xs__stop xs__stop--short" style={{ '--i': 0 } as CSSProperties}>
                 <h3 className="xs__h">

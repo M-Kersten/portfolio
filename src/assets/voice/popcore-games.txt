@@ -1,0 +1,30 @@
+[Exhibit 5. Popcore games.]
+
+Around 2020 I got an itch, an urge to move abroad and to find out what was out there for me.
+I wanted to practice my German, and I thought Berlin is a really cool place to be.
+And it just so happens that there was a company that makes casual games.
+Casual, sounding very relaxed to me, but the development of these games was nothing casual.
+
+So at Popcore I realised pretty quickly that I was a bit underqualified for the job.
+So I put in the extra effort, more than my colleagues had to.
+I just had to keep up with the tech stack and everything that came natural to a lot of people that I worked with.
+
+I was proud of all the games that I made, and for every game.
+The statistics though, the analytics, they never quite landed.
+Like, it was the number that decided if we went on with development, or you have to kind of kill your darlings, right?
+So I ended up on more stable titles that we could develop new features for, and those were doing very well, and needed new features.
+And that was also a different way of developing my skill set.
+
+After working on more than 20 games, I see that making an app looks easy.
+A game works because of the tiny details that you only notice when you’re making them wrong a lot of the time.
+So I figured out very quickly that animation, you need to kind of develop a feel for this.
+Also the colours that you put on screen, and the little moments of anticipation right before you get a reward.
+Controls that simply do what you expect them to.
+That is kind of a thing that I didn’t expect to have to learn, but it was very slow and steady that I learned to be better at this.
+And I still think that it’s one of my qualities that I do well now, even in other games that are not just casual games.
+
+So along the way I started to teach new colleagues as well how to develop with ECS, and I even got to work on the engine myself a little bit.
+And then I decided to quit.
+I knew my future wasn’t in game development after all.
+The passion that I saw that other colleagues had, it was just not the same level that I had.
+Back in the day I dreamed about doing something like this, but now it was more, I don’t know, in the middle of the pandemic, I had to move home and look for something else to do, something that was more meaningful to me.

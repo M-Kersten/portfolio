@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject, type RefObject } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject, type RefObject } from 'react';
 import { roleFor, type CaseStudy } from '../../content';
 import { EXHIBIT_COUNT, creditLine, exhibitNo, pad2, splitHook } from '../../content/exhibits';
 import { loopFor } from '../../content/media';
@@ -7,25 +7,18 @@ import { MOTION } from '../../lib/motion';
 import { useSheetDrag } from '../../lib/useSheetDrag';
 import { useYouTubeClock, youtubeEmbed, youtubeStart, type FilmClock } from '../../lib/youtube';
 import { Scramble } from '../shell/Scramble';
+import { LabelLine } from './VoiceLine';
 import { VoiceNote } from './VoiceNote';
+import { VoiceWords } from './VoiceWords';
 import { PlayMark, Player, Walk, sheetLayout, type Dir } from './parts';
+import { type Voice } from './useVoice';
 
 // The label, in the maquette: it opens beside the porthole once the camera has
-// reached the object, with a line drawn from the object to it. The film at the
-// top, the number, the title and what it achieved, its credit line, one
-// sentence of curator's note, the audio tour, and "Read the full story".
-
-/** Read a length custom property off :root as px (a % of the viewport's width
- *  or height, a vh / vw, or px). */
-function rootPx(name: string, axis: 'x' | 'y'): number {
-  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const n = parseFloat(raw);
-  if (!Number.isFinite(n)) return 0;
-  if (raw.endsWith('%')) return (n / 100) * (axis === 'x' ? window.innerWidth : window.innerHeight);
-  if (raw.endsWith('vh')) return (n / 100) * window.innerHeight;
-  if (raw.endsWith('vw')) return (n / 100) * window.innerWidth;
-  return n;
-}
+// reached the object, with a line drawn from the object to it (VoiceLine.tsx).
+// The film at the top, the number, the title and what it achieved, its credit
+// line, one sentence of curator's note, the audio tour, and "Read the full
+// story". While the audio tour speaks, its words take the place of the credit
+// and the note.
 
 export function Label({
   study,
@@ -36,6 +29,7 @@ export function Label({
   clock,
   prev,
   next,
+  voice,
   reduced,
   onOpen,
   onClose,
@@ -50,6 +44,7 @@ export function Label({
   clock: MutableRefObject<FilmClock>;
   prev?: CaseStudy;
   next?: CaseStudy;
+  voice: Voice;
   reduced: boolean;
   onOpen: () => void;
   onClose: () => void;
@@ -79,7 +74,7 @@ export function Label({
   const playerRef = useRef<HTMLIFrameElement>(null);
   const loopRef = useRef<HTMLVideoElement>(null);
   const tell = (func: string, args: unknown[] = []) => playerRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
-  const voice = (on: boolean) => {
+  const unmute = (on: boolean) => {
     if (on) {
       tell('unMute');
       tell('setVolume', [100]);
@@ -88,12 +83,20 @@ export function Label({
   // (asked for with its sound: the player has to be there before it can be told)
   useEffect(() => {
     if (!filmUp || !sound) return;
-    const timers = [200, 900, 2000].map((ms) => window.setTimeout(() => voice(true), ms));
+    const timers = [200, 900, 2000].map((ms) => window.setTimeout(() => unmute(true), ms));
     return () => timers.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filmUp]);
-  const [line, setLine] = useState<string | null>(null);
-  const [mark, setMark] = useState<{ x: number; y: number } | null>(null);
+  // One of the two talks at a time: the film goes quiet when the audio tour
+  // starts (and turning the film's sound on stops the tour).
+  useEffect(() => {
+    if (!voice.playing || !sound) return;
+    unmute(false);
+    setSound(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voice.playing]);
+  const spoken = voice.open ? voice.script : null; // the audio tour's words are out
+  const wordsRef = useRef<HTMLDivElement>(null);
   // a curator's note: the problem, in its first sentence (the book has the rest)
   const note = splitHook(study.problem)[0];
   const sheet = sheetLayout();
@@ -112,48 +115,9 @@ export function Label({
     grab: '.xl__film',
   });
 
-  // The line that connects it to its object: from the centre of the porthole
-  // (where the camera has just framed the object) to the label, an elbow
-  // reaching its film beside the porthole, straight down to it on a phone.
-  useLayoutEffect(() => {
-    const el = labelRef.current;
-    if (!el) return;
-    const place_ = () => {
-      const x = rootPx('--fr-cx', 'x');
-      const y = rootPx('--fr-cy', 'y');
-      const r = el.getBoundingClientRect();
-      setMark({ x, y });
-      if (sheetLayout()) {
-        setLine(`${x},${y} ${x},${r.top}`);
-        return;
-      }
-      const f = filmRef.current?.getBoundingClientRect();
-      const ty = f ? f.top + f.height / 2 : r.top + 60;
-      setLine(`${x},${y} ${r.left - 64},${ty} ${r.left},${ty}`);
-    };
-    place_();
-    // once more after layout settles (fonts, the film's box)
-    const raf = requestAnimationFrame(place_);
-    window.addEventListener('resize', place_);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', place_);
-    };
-  }, [labelRef, filmRef]);
-
   return (
     <>
-      {line && (
-        <svg className="xl__line" aria-hidden="true">
-          <polyline points={line} />
-          {mark && (
-            <>
-              <rect className="xl__mark" x={mark.x - 5} y={mark.y - 5} width="10" height="10" />
-              <rect className="xl__mark-dot" x={mark.x - 1.5} y={mark.y - 1.5} width="3" height="3" />
-            </>
-          )}
-        </svg>
-      )}
+      <LabelLine voice={voice} labelRef={labelRef} filmRef={filmRef} wordsRef={wordsRef} reduced={reduced} />
       <div ref={labelRef} className="xl" role="dialog" aria-modal="true" aria-label={study.title} tabIndex={-1}>
         {sheet && <span className="xl__grip" aria-hidden="true" />}
         {/* the film first: a silent loop (or the poster, drifting), and pressed,
@@ -194,8 +158,9 @@ export function Label({
                   aria-pressed={sound}
                   onClick={() => {
                     // (a loop has no sound of its own: its sound is the film's)
-                    if (rolling) voice(!sound);
+                    if (rolling) unmute(!sound);
                     else setAsked(true);
+                    if (!sound) voice.hush();
                     setHeld(false);
                     setSound(!sound);
                   }}
@@ -228,20 +193,18 @@ export function Label({
             <h2 className="xl__title">{reduced ? study.title : <Scramble text={study.title} delay={MOTION.fast} wrap />}</h2>
             <p className="xl__outcome">{study.outcome}</p>
           </div>
-          {/* who it was for (or where it was made) and the year, then the
-              field and my part in it (what it's made with is in the book) */}
-          <div className="xl__facts">
-            {/* (the year kept on the line with the credit's last word) */}
-            <p className="xl__meta">{[creditLine(study), year].filter(Boolean).join('\u00a0·\u00a0')}</p>
-            {second && <p className="xl__materials">{second}</p>}
+          <div className="xl__about" data-spoken={spoken ? '' : undefined}>
+            {/* who it was for (or where it was made) and the year, then the
+                field and my part in it (what it's made with is in the book) */}
+            <div className="xl__facts">
+              {/* (the year kept on the line with the credit's last word) */}
+              <p className="xl__meta">{[creditLine(study), year].filter(Boolean).join('\u00a0·\u00a0')}</p>
+              {second && <p className="xl__materials">{second}</p>}
+            </div>
+            <p className="xl__note">{note}</p>
+            {spoken && <VoiceWords ref={wordsRef} voice={voice} script={spoken} title={study.title} reduced={reduced} />}
           </div>
-          <p className="xl__note">{note}</p>
-          <VoiceNote
-            key={`voice-${study.slug}`}
-            slug={study.slug}
-            title={study.title}
-            label="Audio tour · in my own words"
-          />
+          <VoiceNote voice={voice} title={study.title} after="in my own words" />
           {/* the way to the content: the whole story, in the book */}
           <button type="button" className="xl__read" onClick={onOpen}>
             <span>Read the full story</span>

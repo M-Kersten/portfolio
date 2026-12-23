@@ -1,0 +1,16 @@
+[Exhibit 10. Philips medical XR & AI.]
+
+I’ve done quite a few projects at Philips, so calling this one just one project isn’t really fair.
+But then again, all of these projects, they kind of fit one theme, and everything I made at Philips has been very meaningful and exciting to me.
+The department that I work at is called Immersive Lab, and the name already tells you that it’s going to be creative and have some technical freedom, which I certainly got here.
+
+For the LumiGuide technology we built a catheter simulation, and I actually managed to get a wire in augmented reality, using the Apple Vision, that you could actually touch and guide, and you would see it on the monitor as it moves, all with physics and joint simulations.
+That was a very cool thing to actually deliver, and see that being used for demos on trade floors, or shows mainly.
+
+And then there was some experimentation with virtual avatars, and that was a very interesting way to create synthetic data for AI models.
+So the faces that you would see, they have realistic movement of the eyes and everything, facial animations, but also the heart rate would be simulated, using MetaHuman.
+And so AI models were able to train on these heart rate simulations.
+Pretty tricky to get this right, to get this actually right.
+I wasn’t there for the whole project, but I was really glad to help, and got some experience using Unreal Engine.
+And it also made me very happy that I chose Unity to work in, because I wasn’t really a fan of using Unreal Engine.
+But still good to actually know that I made the right decision.

@@ -13,6 +13,7 @@ import { useSceneSelector } from '../../scene/store';
 import { Lightbox } from './Gallery';
 import { Label } from './Label';
 import { Story } from './Story';
+import { useVoice } from './useVoice';
 import { LEAVE_MS, TURN_MS, box, sheetLayout, walkIn, type Dir, type From, type Place } from './parts';
 
 // A project, opened. The site is an exhibition of my work in miniature, so a
@@ -100,6 +101,7 @@ export function Exhibit({
   });
   const unfoldFrom = useRef<From | null>(cardFrom);
   const { prev, next } = walkFrom(study, place, collection);
+  const voice = useVoice(study.slug); // the audio tour: held here, it speaks on from the label into the story
   const pictures = picturesFor(study); // any of them opens full-size
 
   // (where a page's project is among the ones it walks through)
@@ -173,6 +175,7 @@ export function Exhibit({
       if (turning) return;
       const dir = slug === next?.slug ? 1 : slug === prev?.slug ? -1 : 0;
       walkIn.dir = dir;
+      voice.hush();
       unfoldFrom.current = null;
       setFrame(null);
       if ((book || inMaquette) && dir && !reduced && !sheetLayout()) {
@@ -186,7 +189,7 @@ export function Exhibit({
         );
       } else onWalk(slug, book);
     },
-    [onWalk, book, next, prev, turning, reduced, study.slug, inMaquette],
+    [onWalk, book, next, prev, turning, reduced, study.slug, inMaquette, voice],
   );
   const step = useCallback(
     (dir: Dir) => {
@@ -206,6 +209,12 @@ export function Exhibit({
     setShutting(true);
     shutTimer.current = window.setTimeout(onClose, SHUT_MS);
   }, [inMaquette, reduced, onClose, shutting]);
+  // (the audio tour stops as it starts to go, not when it's gone)
+  const leaving = closing || shutting;
+  useEffect(() => {
+    if (leaving) voice.hush();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaving]);
   // Esc steps back one level: the picture, then the book (to the label, in the
   // maquette), then the whole thing
   const back = book && inMaquette ? foldBook : close;
@@ -236,7 +245,7 @@ export function Exhibit({
       data-place={place}
       data-layer={study.layer}
       data-book={book || undefined}
-      data-closing={closing || shutting || undefined}
+      data-closing={leaving || undefined}
       data-leaving={(!book && turning) || undefined}
       data-arrive={(!reduced && arrivedBy) || undefined}
     >
@@ -253,6 +262,7 @@ export function Exhibit({
           clock={clock}
           prev={prev}
           next={next}
+          voice={voice}
           reduced={reduced}
           onOpen={openBook}
           onClose={onClose}
@@ -271,6 +281,7 @@ export function Exhibit({
           next={next}
           position={position}
           backTo={inMaquette ? 'the label' : backTo}
+          voice={voice}
           reduced={reduced}
           turning={turning}
           onClose={close}

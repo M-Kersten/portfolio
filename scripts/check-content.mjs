@@ -9,7 +9,7 @@
 // artwork, a photograph that was uploaded but never listed. This script fails
 // the build instead, with a message that says exactly what to fix. Warnings
 // (⚠) don't fail the build.
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -191,6 +191,34 @@ for (const j of site.career ?? []) {
 }
 for (const l of site.contact?.links ?? [])
   if (!/^https?:\/\//.test(l.href)) errors.push(`site.json → contact link "${l.label}": href should be a full URL`);
+
+// ---- the audio tour's words --------------------------------------------------
+// What's said in a recording (<slug>.txt) and when each word is said
+// (<slug>.json) are made by scripts/voice-words.py. Correcting a spelling in
+// the .txt needs nothing more; with a word more or less, or another recording,
+// the times are no longer that text's. The site copes (it shares the words out
+// over the times it has, or leaves them away), so these are warnings, but the
+// words would light up beside what's being said.
+const voices = join(root, 'src/assets/voice');
+const voiceIndex = readJson('src/assets/voice/index.json') ?? {};
+for (const file of readdirSync(voices)) {
+  const slug = file.match(/^(.+)\.(?:mp3|m4a|ogg|webm)$/)?.[1];
+  if (!slug) continue;
+  if (slug !== 'next-launch' && !slugs.has(slug))
+    warnings.push(`src/assets/voice/${file}: "${slug}" isn't a case slug — nothing plays it`);
+  const again = `run \`python3 scripts/voice-words.py ${slug}\``;
+  const txt = join(voices, `${slug}.txt`);
+  if (!existsSync(txt) || !existsSync(join(voices, `${slug}.json`)) || !voiceIndex[slug]) {
+    warnings.push(`src/assets/voice/${file}: its words aren't written down yet — ${again}`);
+    continue;
+  }
+  const timed = readJson(`src/assets/voice/${slug}.json`);
+  const words = readFileSync(txt, 'utf8').replace(/^\[(.*)\]$/gm, '$1').split(/\s+/).filter(Boolean).length;
+  if (timed && timed.bytes !== statSync(join(voices, file)).size)
+    warnings.push(`src/assets/voice/${file}: another recording than the one its words were timed on — ${again}`);
+  else if (timed && timed.times.length !== words * 2)
+    warnings.push(`src/assets/voice/${slug}.txt: ${words} words, and ${timed.times.length / 2} of them timed — ${again}`);
+}
 
 // ---- capabilities.json -------------------------------------------------------
 if ((capabilities ?? []).length !== 3)

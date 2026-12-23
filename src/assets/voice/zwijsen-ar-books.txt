@@ -1,0 +1,23 @@
+[Exhibit 7. Zwijsen AR books.]
+
+While I was working at DTT, I had some evenings, weekends left over, and at one evening I got a message, an email actually, from our website, from a publishing house called Zwijsen, located in Tilburg.
+And they had a project for me, which was AR books, augmented reality books for children, and that’s just the coolest project that I could think of.
+
+I really like education, edutainment, and I think if you look at my apps and projects that I’ve worked on, you see that a lot of them end up teaching the user something.
+And then above that, kids are just a wonderful audience to build for, because they really enjoy the apps that you make.
+They point a phone at, like, a page, a character that they know, it starts to move and talk to them, and it’s just, yeah, their whole face lights up.
+It’s beautiful to see.
+
+So I ended up making seven of these, with some editor tooling beside it, and I built all of these animations.
+I had to cut out all of these characters, and it was a whole lot of work in the evenings.
+But I managed to do everything from A to Z.
+So that was very cool, to see that I was able to just make an app from start to finish.
+
+And after that, there came a few listening books as well that they wanted apps for, which is kind of a different proposal, but it was also fun to work on.
+I think that they were received pretty well.
+
+But then the part that nobody really likes to talk about a lot is the maintenance.
+So Vuforia is the AR technology that we used for this.
+There were deprecated licenses, I had to re-release a lot of the apps, I had to do extra reviews again and again, and filling all of these store pages.
+And it was just more work than I expected, like a lot more.
+But still, seeing that they were downloaded this many times, people actually wrote about them and they used them, I’m still really proud of this one.

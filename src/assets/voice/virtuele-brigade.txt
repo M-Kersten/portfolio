@@ -1,0 +1,29 @@
+[Exhibit 4. Virtuele Brigade.]
+
+In terms of technical complexity, this project has become the highlight of my career.
+But whether that is something to boast about, I’m still not sure.
+Because when I joined the team here, the project was already a couple years old, and my job was to add multiplayer to it.
+
+So bolting multiplayer into a project at that stage, it’s like changing a car engine, you know, and it’s driving down the road.
+The lessons have to keep going, and the boss expects to just, like, flip a switch, right, to make it single player to multiplayer and just be done with it.
+But it’s way more difficult than that.
+The way that we load all these scenarios, we have a whole backend and a whole way of doing it in a very specific way.
+You’re also limited into not using any Unity services, like lobby systems, like relays, so you have to write your own network code.
+Even if you are allowed to use Netcode for GameObjects, it’s still not plug and play.
+So that was something.
+It was difficult, but I was very glad to actually get into the finer details of what it takes for a multiplayer game to work in a stable way, and still be flexible enough so that other colleagues of mine can still do their work.
+They don’t have to know anything about networking code, and they can just make the game like how they expect it to work.
+And then I take care of the networking, abstracting away all of these features for them.
+
+So working for Defence also was not something I expected to be doing.
+I’m more of a nerd myself, so I didn’t expect to be working at a barracks.
+But now that I’ve been here for a while, it’s also an interesting look into a world that I did not expect to be working in.
+Still though, you see a lot of the tradition and the politics inside of the organisation.
+It can seep into the work that you’re doing, or trying to do, and it could leave you a bit cynical, thinking, like, oh, it’s never gonna change, they’re never gonna do anything new.
+But I think the more that we try to do this, and I’ve seen this changing a little bit over the years, you see things actually change, and you do have an impact as a very innovative department inside of Defence.
+
+And also because there’s a lot of money flowing into Defence at the moment, there’s room to innovate again.
+And the hardware that we get to test these things on is seriously motivating me to try new things.
+Including the fact that during my time here, AI really got going, and I watched my own work change a lot.
+I became a lot more productive over here, and it also gave me doubts about the future, and whether my skill set is going to be useful.
+But then again, making some really good steps here.

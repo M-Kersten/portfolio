@@ -1,0 +1,31 @@
+[Exhibit 3. DTT projects.]
+
+All right, so picture the centre of Amsterdam.
+There’s bikes everywhere, and tourists are wandering into the bike lane like they usually do.
+And there in the middle is the DTT office, where I had my first intake.
+Quite a busy, happening place.
+And there I was, just standing outside for a job interview, and quite scared to go in.
+But they gave me a test to do before heading in, and I passed that with flying colours, so great.
+
+But still, I spent the first weeks there waiting for someone to just tap me on the shoulder and say, like, there’s been a mistake.
+I had really bad imposter syndrome starting out there.
+But what kind of helped me was the people there, the colleagues from all over the world.
+It was very interesting, and they became some real close friends of mine.
+
+Now, during the first project there was a constellation viewer that we worked on for Google Cardboard, like the actual Google Cardboard box back in the day.
+Very old school, but at the time it seemed like a really futuristic device.
+We were able to get a very complicated star system running, and it was very exciting to work on, working with Jobs and ECS.
+And for my first project it was just a lot of fun to get started on something in VR, an actual game.
+
+And later, when the time went on, I got to manage a small team.
+Or yeah, my honest version of that is that I didn’t really meet the expectations, like managing people after one and a half years of working.
+I don’t know, managing what everyone expects of you is like a different skill.
+I didn’t learn for that at all, so I was learning it on the job.
+And what didn’t help was that the team also kept changing.
+So interns and employees came and went, so every six months we were retraining half of the team.
+
+But it was a very high-paced environment, and I learned a lot here.
+Working on educational games quickly became something that I was really interested in.
+And doing Edu Play Book here, like, the project wasn’t really stable, but it had a lot of features, a lot of mini-games.
+And we shipped some great apps there.
+My favourite one was this game that teaches kids to read and learn with their parents and grandparents, and they can read stories to each other, send them over WhatsApp, that kind of thing.

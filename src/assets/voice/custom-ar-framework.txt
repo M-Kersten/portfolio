@@ -1,0 +1,29 @@
+[Exhibit 9. Custom AR framework.]
+
+So while I was working at DTT, I had to think of a graduation project that I wanted to do.
+So I picked one that would challenge me a lot on purpose, because I really wanted to get the hang of architecture, software architecture, and how you would design a system to be maintainable, to be reusable, still flexible enough to get the job done.
+
+And we had a problem that needed to be fixed, at the time at least, which was building AR.
+For the iPhone you had to use Apple ARKit, and for Android you had to use Google’s ARCore, and there were two frameworks that you had to download and install on every project.
+And we kind of wanted to simplify it.
+At least, that was the idea: build one framework on top of it that handles all the interaction, so we have just one API to talk to.
+Which is a simple idea, but it was kind of difficult to get working.
+
+A huge amount of time went into designing the architecture, working out how all the pieces fit together.
+And that’s kind of where I really, like, fell in love with this kind of programming.
+It’s like a very big puzzle, that you keep finding new problems that you have to work around.
+And when I tell this to other people, like what my job is: it breaks every day, but I still enjoy working on it.
+I kind of dream about it a lot of the time, and wake up with solutions.
+It’s not every night, but sometimes it happens.
+
+The framework made it into a couple of projects.
+One of them was the AR showcase, and that was a demo that we showed to potential clients, and they liked to learn what AR could do.
+And the coolest trick with it was the cross-platform multiplayer anchors.
+So an iPhone and an Android phone could be looking at the same table and seeing the same virtual object in the same place, and also in sync.
+That felt like a real magic trick back in the day.
+The solution was doing a real-time database on Firebase and hosting it there.
+I would do it very different now.
+
+And it had a kind of short life, this whole framework, because it turned out to be a bit too complicated for other people to maintain.
+And in the end, Apple and Google kept updating their own system, and every update meant my layer in between had to catch up again.
+And at a certain point AR Foundation came out and replaced this idea, and did it in a proper way, which I’m really glad about.

@@ -61,6 +61,8 @@ The things you're most likely to want to change, and the file they live in.
 | The pictures floating behind a project's story | `src/assets/stills/<slug>/` (its README says how; `npm run stills` fills an empty folder with frames from the film) |
 | Where a long film starts | the project's `video` link in `cases.json`, with `?t=95` on it (YouTube's "start at" link) |
 | A project's film loop or voice note | drop `<slug>.mp4` in `src/assets/loops/`, `<slug>.mp3` in `src/assets/voice/` |
+| What a voice note says, as it's shown (a name it misheard) | `src/assets/voice/<slug>.txt`; with a word more or less, run `python3 scripts/voice-words.py <slug>` after it |
+| How the voice moves the line, and how far ahead of the sound a word lights | `SPEED` and `HIGH` in `src/components/exhibit/VoiceLine.tsx` (the shape of the wave: `voiceOn` in `src/lib/voice.ts`); `AHEAD` in `VoiceWords.tsx` |
 | A sound effect or ambient bed | `src/assets/sound/` (its README lists every name) |
 | A poster or share card | `public/posters/<slug>.jpg`, then `npm run og` (or `npm run og -- projects`) |
 | The toy globe in the gift shop: what's on it, its act and its size | `scripts/models/build_globe.py`, then `build.sh globe` (`scripts/models/README.md`) and `npm run og -- shop` for its pictures. If the act's times change, `GO`, `SHUT` and `LAND` in `src/scene/globe/GlobeView.tsx` have to follow |
@@ -144,8 +146,10 @@ src/
     exhibit/           a project, opened: Exhibit.tsx (which of them is
                        open, the walk, the keys), Label.tsx (in the maquette), Story.tsx (the full
                        story, full screen),
-                       parts.tsx, NodeHud (the /work/:slug route), VoiceNote,
-                       Gallery
+                       parts.tsx, NodeHud (the /work/:slug route), Gallery;
+                       the audio tour: useVoice (the recording), VoiceNote
+                       (its row), VoiceWords (what's said, lighting up),
+                       VoiceLine (the voice along the exhibit's line)
     launch/            the launch easter egg: LaunchOverlay (the pad's panel),
                        LaunchHud (the film's telemetry), AsteroidsGame (+
                        GameRocket, GameComms)
@@ -221,7 +225,9 @@ src/
       rocket.tsx       the Starship stack (Blender, scripts/models)
   lib/                 small shared helpers: media.ts (phone, reduced motion,
                        touch), page.ts (tab title, scroll lock, Escape, stored
-                       settings), sound.ts (the sound engine), youtube.ts,
+                       settings), sound.ts (the sound engine), voice.ts (a
+                       recording's words and loudness, and the wave they
+                       make of a line), youtube.ts,
                        ar.ts (what a phone can do with the globe),
                        motion.ts (the motion numbers for code), useReveal,
                        useFocusTrap, useSheetDrag (the label's touch handling),
@@ -313,6 +319,14 @@ Safari and older browsers need themselves. When you add CSS:
   the case's `slug`. Its audio tour then appears on that project's label
   and in its story; projects without a clip show none. `next-launch.mp3` is
   exhibit 11's (the countdown). Mono at 64–96 kbps is plenty for a voice.
+- **What they say** — `python3 scripts/voice-words.py` writes down what's said
+  in each new recording (`<slug>.txt`, beside it) and finds when every word is
+  said (`<slug>.json`), so the words light up and the exhibit's line moves with
+  the voice. Read the `.txt` through once: it mishears names. A corrected
+  spelling needs nothing more; with words added or taken out, or another
+  recording, run it again for that slug (`npm run check` says so if you
+  forget). It all runs on your own computer; the script's first lines say what
+  it needs.
 - **The audio tour's sound** — `npm run voice -- <folder>` takes a folder of
   recordings named after their projects ("ARCam.m4a", "Lightship Drive.wav")
   and writes each to `src/assets/voice/<slug>.mp3` sounding like a museum's
