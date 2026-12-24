@@ -145,6 +145,9 @@
 }
 
 @media (max-width: 900px), (orientation: portrait), (max-height: 500px) {
+  .shop__size {
+    text-align: center;
+  }
   .shop {
     display: flex;
     flex-direction: column;
