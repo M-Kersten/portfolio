@@ -1,0 +1,32 @@
+name: The toy globe in a phone's own AR viewer
+
+# AR can't be tried on a computer: the phone's own viewer opens the file. So
+# this opens it in Apple's (Quick Look, on a simulated iPhone) and in Google's
+# (Scene Viewer, on a simulated Android phone) and says whether it stays open.
+on:
+  push:
+    branches: [claude/trusting-knuth-ks85dd]
+    paths: ['.github/workflows/ar-check.yml', 'scripts/ar-check/**', 'public/models/globe-ar.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/ar-check/iphone.sh
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/ar-check/android.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
