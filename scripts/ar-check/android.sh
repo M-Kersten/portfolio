@@ -14,12 +14,15 @@ yes | "$B/sdkmanager" --licenses > /dev/null 2>&1; "$B/sdkmanager" emulator plat
 echo no | "$B/avdmanager" create avd -n phone -k "$IMAGE" -d pixel_6 2>&1 | tail -1
 printf 'hw.ramSize=4096\nhw.camera.back=virtualscene\nhw.gpu.enabled=yes\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
+# (its key first: a phone that starts without one lets nobody in)
+mkdir -p ~/.android; [ -f ~/.android/adbkey ] || adb keygen ~/.android/adbkey; export ADB_VENDOR_KEYS=~/.android/adbkey; adb start-server
+adb() { timeout "${T:-60}" "$ANDROID_HOME/platform-tools/adb" "$@"; } # (and no waiting for ever)
 "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back virtualscene > "$W/emu.log" 2>&1 &
-timeout 240 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 1; done'; sleep 8
+T=300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 1; done'; sleep 8
 adb shell settings put global window_animation_scale 0; adb shell input keyevent 82
 echo "== Android $(adb shell getprop ro.build.version.release)"
 gh release download -R google-ar/arcore-android-sdk -p '*x86_for_emulator.apk' -D "$W" 2>&1 | tail -1; ls "$W"/*.apk
-adb install -r -g "$W"/*emulator.apk 2>&1 | tail -1
+T=180 adb install -r -g "$W"/*emulator.apk 2>&1 | tail -1
 for p in com.google.ar.core com.google.android.googlequicksearchbox com.android.chrome; do echo "$p $(adb shell dumpsys package $p | grep -m1 versionName)"; adb shell pm grant $p android.permission.CAMERA 2> /dev/null; done
 try() { # name, package, address
   echo "== Scene Viewer: $1"

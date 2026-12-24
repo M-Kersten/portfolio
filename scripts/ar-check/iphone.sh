@@ -9,6 +9,8 @@ show() { # a picture, small, into the log: IMG|name|line|data
 }
 echo "== $(sw_vers -productVersion) $(xcodebuild -version | tr '\n' ' ')"
 xcrun simctl list runtimes | grep iOS
+echo "== variants"
+python3 -m venv "$W/py" && "$W/py/bin/pip" install -q usd-core 2>&1 | tail -1; "$W/py/bin/python" scripts/ar-check/variants.py public/models/globe-ar.usdz scripts/ar-check/try 2>&1 | tail -3
 FILES=$(ls public/models/globe-ar*.usdz scripts/ar-check/try/*.usdz 2> /dev/null)
 echo "== Apple's own checker"
 for f in $FILES; do echo "-- $f"; xcrun usdchecker --arkit "$f" 2>&1 | tail -5; done
