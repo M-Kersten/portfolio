@@ -10,15 +10,6 @@ import type { WorkshopKit } from '../maquette/kit';
 import type { Act } from './act';
 import { across, BOARD, fallen, LANDS, places, type Plan } from './plan';
 
-/** Everything that's made of the kit: in the colours it was painted, the lamp's bulb aglow. */
-export function paint() {
-  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.62 });
-  m.onBeforeCompile = (sh) => {
-    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#ifdef USE_COLOR_ALPHA\n\ttotalEmissiveRadiance += vColor.rgb * vColor.a;\n#endif');
-  };
-  return m;
-}
-
 const FLAT = new PlaneGeometry(1, 1);
 
 /** The top of the bench, with the page's dots on it. (Its front's the page's: footer.css.) */

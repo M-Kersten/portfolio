@@ -14,6 +14,7 @@
 # fresnel rim catches the curve as a highlight.
 import math
 import os
+import re
 import time
 
 import bpy  # first: the module build registers bmesh & co. when it loads
@@ -396,6 +397,44 @@ def rounded_profile(pts, radii):
         out += [tuple(A), tuple(M), tuple(B)]
     out.append(pts[-1])
     return out
+
+
+# ----------------------------------------------------------------- outlines
+
+# The MK mark, as the site has it (src/lib/mark.ts): its letters and its aperture.
+MK_MARK = 'M899.87 0H757.06L533.58 258.97V0H531.29H424.07H380.35L265.63 188.7L151.69 0H0V517.98H107.28V137.63L202.01 292.28L244.19 359.63H287.85L329.28 292.28L424.01 137.63V517.98H424.07H531.29H533.58V260.48L603.89 343.34L755.58 517.98H898.39L676.39 260.48L899.87 0Z'
+MK_APERTURE = 'M1016.33 245.03C985.412 245.03 960.362 219.97 960.362 189.06C960.362 168.18 972.292 150.68 989.242 141.06C975.812 136.18 961.522 133.08 946.412 133.08C876.882 133.08 820.512 189.45 820.512 258.98C820.512 328.51 876.882 384.88 946.412 384.88C1015.94 384.88 1072.31 328.51 1072.31 258.98C1072.31 243.87 1069.21 229.57 1064.33 216.14C1054.71 233.08 1037.22 245.02 1016.34 245.02L1016.33 245.03Z'
+
+
+def svg_polys(d, steps=8):
+    """An SVG path (absolute M H V L Q C Z) as polygons, one for each contour."""
+    toks = re.findall(r'[MHVLQCZ]|-?\d*\.?\d+', d)
+    out, i, cmd, cur = [], 0, None, (0.0, 0.0)
+    while i < len(toks):
+        if toks[i] in 'MHVLQCZ':
+            cmd = toks[i]
+            i += 1
+            if cmd == 'M':
+                out.append([])
+            elif cmd == 'Z':
+                continue
+        n = {'H': 1, 'V': 1, 'M': 2, 'L': 2, 'Q': 4, 'C': 6}[cmd]
+        v = [float(t) for t in toks[i:i + n]]
+        i += n
+        if cmd in 'HV':
+            v = [v[0], cur[1]] if cmd == 'H' else [cur[0], v[0]]
+        P = [cur] + [(v[k], v[k + 1]) for k in range(0, len(v), 2)]
+        if len(P) == 2:
+            out[-1].append(P[1])
+        else:  # a curve: so many steps along it
+            m = len(P) - 1
+            for k in range(1, steps + 1):
+                u = k / steps
+                w = [math.comb(m, j) * (1 - u) ** (m - j) * u ** j for j in range(m + 1)]
+                out[-1].append((sum(a * p[0] for a, p in zip(w, P)), sum(a * p[1] for a, p in zip(w, P))))
+        cur = P[-1]
+    # (no point twice: H then H at the same x, and the closing one)
+    return [[p for k, p in enumerate(o) if math.dist(p, o[k - 1]) > 1e-3] for o in out]
 
 
 # ---------------------------------------------------------------- finishing

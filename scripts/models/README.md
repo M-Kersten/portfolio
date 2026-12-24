@@ -102,6 +102,13 @@ model, with the shared helpers in `modelkit.py`:
   `public/models/workshop.glb`, which loads as you get near the foot of a page;
   `src/scene/workshop` sets it out.
 
+- `build_mailbox.py`, with the same kit: the mailbox in the contact section. A
+  tin body with its lining, a door with the page's own @ on it, a flag, a post,
+  a letter, the letters already in it, what grows round its foot, and a speech
+  bubble. The door and the flag turn on their pins (`HINGE` and `FLAG`, in
+  `scene/mailbox/plan.ts` too). It ships as `public/models/mailbox.glb`. If the
+  letter changes, take its pictures again: `npm run og -- mailbox`.
+
 `src/scene/maquette/kit.ts` loads the files, and the layers give every part
 the site's own materials.
 
@@ -116,11 +123,14 @@ One model isn't part of the maquette, and has a kit of its own (`ar_kit.py`):
   the site. One 28-second act, going round (`GO`, `SHUT` and `LAND` are its
   moments; `GlobeView.tsx` knows them too).
 
-  Three files come out: `globe-ar.usdz` for an iPhone, `globe-ar.glb` for an
+  Five files come out: `globe-ar.usdz` for an iPhone, `globe-ar.glb` for an
   Android phone, both unpacked because their viewers can't unpack anything, and
-  `globe.glb`, compressed like the rest, for the page. Google's limits for the
-  Android one are the tight ones: under 100,000 triangles (it's at 99,868), at
-  most 10 materials, 10 MB, and one animation. It's about 31 cm tall on a
+  `globe.glb`, compressed like the rest, for the page; and `globe-ar-still` of
+  each, open and without the moves. The page's has everything on it (99,868
+  triangles); the phones' has its small round shapes thinned (`PHONE`) to
+  64,913, because a phone's viewer has the camera to run as well. Google's limits
+  are the tight ones: 100,000 triangles, 10 materials, 10 MB, one animation.
+  Everything has a place at rest and nothing is ever no size at all (`LEAST`). It's about 31 cm tall on a
   table; that's `SIZE`.
 
 ## Rebuilding

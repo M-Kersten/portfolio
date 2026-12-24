@@ -12,6 +12,7 @@
 //   car.glb     the Lightship Drive cars and their crown (room.tsx)
 //   creatures.glb  the park's creatures, for ARCam's photo game (critters.tsx)
 //   workshop.glb  the tools on the workbench in the footer (scene/workshop)
+//   mailbox.glb   the mailbox in the contact section (scene/mailbox)
 // (and binoculars.gltf, the park's AR viewer, a whole scene rather than parts)
 //
 // maquetteLoaded() is all of them arriving: the opening dolly waits for it, so
@@ -72,6 +73,12 @@ const WORKSHOP_PARTS = [
   'board', 'lamp_base', 'lamp_low', 'lamp_high', 'lamp_head', 'pencil_city', 'pencil_room', 'pencil_chip',
   'pot', 'tape', 'rubber', 'ruler', 'knife', 'mug', 'offcuts',
 ] as const;
+/** The mailbox in the contact section, the letter that goes in it, and what grows
+ *  round its foot (build_mailbox.py, scene/mailbox). */
+const MAILBOX_PARTS = [
+  'mailbox_body', 'mailbox_inside', 'mailbox_door', 'mailbox_at', 'mailbox_flag', 'mailbox_post',
+  'letter', 'mail', 'tuft_a', 'tuft_b', 'tuft_c', 'flower', 'stone_a', 'stone_b', 'bubble',
+] as const;
 export type ChipKit = Record<(typeof CHIP_PARTS)[number], BufferGeometry>;
 export type TowerKit = Record<(typeof TOWER_PARTS)[number], BufferGeometry>;
 export type BlocksKit = Record<string, BufferGeometry | undefined>;
@@ -87,6 +94,7 @@ export type BooksKit = Record<(typeof BOOK_PARTS)[number], BufferGeometry>;
 export type MonitorKit = Record<(typeof MONITOR_PARTS)[number], BufferGeometry>;
 export type CreatureKit = Record<(typeof CREATURE_PARTS)[number], BufferGeometry>;
 export type WorkshopKit = Record<(typeof WORKSHOP_PARTS)[number], BufferGeometry>;
+export type MailboxKit = Record<(typeof MAILBOX_PARTS)[number], BufferGeometry>;
 
 /** gltfpack stores positions and normals as quantized integers and parks the
  *  scale that undoes it on the piece's node. Bake that back into plain floats
@@ -207,6 +215,7 @@ const monitor = modelFile('monitor.glb', MONITOR_PARTS, 'monitor');
 const creatures = modelFile('creatures.glb', CREATURE_PARTS, 'park creatures');
 // (nor these: they're at the foot of the page)
 const workshop = modelFile('workshop.glb', WORKSHOP_PARTS, "workshop's tools");
+const mailbox = modelFile('mailbox.glb', MAILBOX_PARTS, 'mailbox');
 
 /** The park's AR viewer (city.tsx): one self-contained glTF scene, loaded once.
  *  Each user takes a clone, since it re-materials and re-scales what it gets. */
@@ -249,3 +258,4 @@ export const useBooksKit = books.useKit;
 export const useMonitorKit = monitor.useKit;
 export const useCreatureKit = creatures.useKit;
 export const useWorkshopKit = workshop.useKit;
+export const useMailboxKit = mailbox.useKit;

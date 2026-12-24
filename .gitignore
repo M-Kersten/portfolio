@@ -18,6 +18,3 @@ npm-debug.log*
 scripts/models/out/
 __pycache__/
 .venv-bpy/
-
-# made by scripts/ar-check/variants.py
-scripts/ar-check/try/

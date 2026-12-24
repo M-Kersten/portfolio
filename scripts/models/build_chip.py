@@ -20,7 +20,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modelkit as K  # noqa: E402  (imports bpy first)
-from modelkit import BEV_M, BEV_S, TAU  # noqa: E402
+from modelkit import BEV_M, BEV_S, MK_APERTURE, MK_MARK, TAU, svg_polys  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
 Y0 = 0.02  # the board's top face
@@ -43,55 +43,6 @@ def board():
     return [(b, 'deep'), (r, 'pale')]
 
 
-MK_MARK = 'M899.87 0H757.06L533.58 258.97V0H531.29H424.07H380.35L265.63 188.7L151.69 0H0V517.98H107.28V137.63L202.01 292.28L244.19 359.63H287.85L329.28 292.28L424.01 137.63V517.98H424.07H531.29H533.58V260.48L603.89 343.34L755.58 517.98H898.39L676.39 260.48L899.87 0Z'
-MK_APERTURE = 'M1016.33 245.03C985.412 245.03 960.362 219.97 960.362 189.06C960.362 168.18 972.292 150.68 989.242 141.06C975.812 136.18 961.522 133.08 946.412 133.08C876.882 133.08 820.512 189.45 820.512 258.98C820.512 328.51 876.882 384.88 946.412 384.88C1015.94 384.88 1072.31 328.51 1072.31 258.98C1072.31 243.87 1069.21 229.57 1064.33 216.14C1054.71 233.08 1037.22 245.02 1016.34 245.02L1016.33 245.03Z'
-
-
-def svg_poly(d, steps=8):
-    """The absolute M/H/V/L/C/Z subset the logo uses, as one polygon."""
-    import re
-    toks = re.findall(r'[MHVLCZ]|-?\d*\.?\d+', d)
-    pts, i, cmd, cur = [], 0, None, (0.0, 0.0)
-    while i < len(toks):
-        t = toks[i]
-        if t in 'MHVLCZ':
-            cmd = t
-            i += 1
-            if cmd == 'Z':
-                continue
-        if cmd == 'M' or cmd == 'L':
-            cur = (float(toks[i]), float(toks[i + 1]))
-            pts.append(cur)
-            i += 2
-        elif cmd == 'H':
-            cur = (float(toks[i]), cur[1])
-            pts.append(cur)
-            i += 1
-        elif cmd == 'V':
-            cur = (cur[0], float(toks[i]))
-            pts.append(cur)
-            i += 1
-        elif cmd == 'C':
-            c1 = (float(toks[i]), float(toks[i + 1]))
-            c2 = (float(toks[i + 2]), float(toks[i + 3]))
-            p = (float(toks[i + 4]), float(toks[i + 5]))
-            for k in range(1, steps + 1):
-                u = k / steps
-                a, b, c, e = (1 - u) ** 3, 3 * (1 - u) ** 2 * u, 3 * (1 - u) * u * u, u ** 3
-                pts.append((a * cur[0] + b * c1[0] + c * c2[0] + e * p[0], a * cur[1] + b * c1[1] + c * c2[1] + e * p[1]))
-            cur = p
-            i += 6
-        else:
-            i += 1
-    out = []
-    for p in pts:  # drop repeats (H then H at the same x, the closing point)
-        if not out or math.dist(p, out[-1]) > 1e-3:
-            out.append(p)
-    if math.dist(out[0], out[-1]) < 1e-3:
-        out.pop()
-    return out
-
-
 def silk():
     """The MK mark, printed on the board in silkscreen by the front edge — the
     maker's mark every real board carries somewhere."""
@@ -102,7 +53,7 @@ def silk():
     from mathutils.geometry import tessellate_polygon
     bm = bmesh.new()
     for d in (MK_MARK, MK_APERTURE):
-        poly = svg_poly(d)
+        poly = svg_polys(d)[0]
         vs = [bm.verts.new((cx + (x - 1073 / 2) * s, Y0 + 0.0006, cz + (y - 518 / 2) * s)) for x, y in poly]
         # scanfill, not ear-clipping: the K's notch nearly pinches the outline
         for tri in tessellate_polygon([[(x, y, 0.0) for x, y in poly]]):

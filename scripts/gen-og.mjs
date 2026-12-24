@@ -22,6 +22,8 @@
 //   npm run og -- site      only the site's card
 //   npm run og -- projects  only the projects'
 //   npm run og -- shop      only the gift shop's, and its pictures
+//   npm run og -- mailbox   the contact section's: the letter that flies off
+//                           with my CV, and the mailbox for without WebGL
 //
 // It draws them in a browser, so it needs one: it uses the Chrome you have
 // installed, or the one at CHROME_PATH. The site's card and the shop's run the
@@ -192,6 +194,61 @@ const shopHtml = (globe) => `<!doctype html><html><head><meta charset="utf-8"><s
   <div class="text"><span class="kicker">Merijn Kersten</span><h1>The gift<br>shop</h1><p>Stand my work on your own table</p></div>
   </body></html>`;
 
+/* ---------- the mailbox's pictures (src/assets/mailbox) ---------- */
+
+const MAIL = join(root, 'src/assets/mailbox');
+
+const mailbox = (browser) =>
+  withSite(async (url) => {
+    mkdirSync(MAIL, { recursive: true });
+    for (const f of ['letter-front.webp', 'letter-back.webp', 'still.webp']) {
+      if (!existsSync(join(MAIL, f))) await sharp({ create: { width: 2, height: 2, channels: 4, background: '#0000' } }).webp().toFile(join(MAIL, f));
+    }
+    // the letter from the front and the back, 1.96 by 1.32 of the model's units (LETTER in MailboxScene.tsx)
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto(`${url}cv`, { waitUntil: 'load' });
+    for (const side of ['front', 'back']) {
+      const data = await page.evaluate(async (side) => {
+        const [T, { GLTFLoader }, { MeshoptDecoder }, { paint }] = await Promise.all(['/@id/three', '/@id/three/examples/jsm/loaders/GLTFLoader.js', '/@id/three/examples/jsm/libs/meshopt_decoder.module.js', '/src/scene/paint.ts'].map((m) => import(m)));
+        const gl = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+        gl.setSize(588, 396);
+        const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/models/mailbox.glb');
+        const s = new T.Scene();
+        scene.traverse((o) => (o.material = paint(0.4)));
+        const letter = scene.getObjectByName('letter');
+        letter.rotation.y = side === 'back' ? Math.PI : 0;
+        const all = new T.Group();
+        all.add(letter);
+        const key = new T.DirectionalLight('#fff8ee', 1.5);
+        key.position.set(-3, 5, 7);
+        s.add(all, key, new T.HemisphereLight('#dfeaf0', '#1a242b', 0.7));
+        const cam = new T.OrthographicCamera(-0.98, 0.98, 0.66, -0.66, 0.1, 20);
+        cam.position.z = 5;
+        gl.render(s, cam);
+        const data = gl.domElement.toDataURL();
+        gl.dispose();
+        return data;
+      }, side);
+      await sharp(Buffer.from(data.split(',')[1], 'base64')).webp({ quality: 84 }).toFile(join(MAIL, `letter-${side}.webp`));
+      console.log(`mailbox/letter-${side}.webp`);
+    }
+    // and the mailbox itself, for a browser that can't draw it: 12 by 11 units, its foot 5.5 from the left and 1 up (Mailbox.tsx)
+    await page.goto(url, { waitUntil: 'load' });
+    await page.evaluate(() => document.querySelector('#contact').scrollIntoView({ block: 'end' }));
+    await page.waitForSelector('.mailbox[data-up]', { timeout: 120000 });
+    await page.addStyleTag({ content: 'body *{visibility:hidden} .mailbox__scene canvas{visibility:visible} html,body,#root,main,.section{background:none!important} body::before,body::after,.section::before,.section::after{display:none!important}' });
+    await page.waitForTimeout(3000);
+    const clip = await page.evaluate(() => {
+      const { u, x, y } = JSON.parse(document.querySelector('.mailbox').dataset.plan);
+      const r = document.querySelector('.mailbox').getBoundingClientRect();
+      return { x: r.left + x - 5.5 * u, y: r.top + y - 10 * u, width: 12 * u, height: 11 * u };
+    });
+    await sharp(await page.screenshot({ clip, omitBackground: true })).webp({ quality: 84, alphaQuality: 90 }).toFile(join(MAIL, 'still.webp'));
+    console.log('mailbox/still.webp');
+    await ctx.close();
+  });
+
 /* ---------- the run ---------- */
 
 const only = process.argv[2];
@@ -200,6 +257,7 @@ const exe = process.env.CHROME_PATH;
 const browser = await chromium.launch({ ...(exe ? { executablePath: exe } : { channel: 'chrome' }), args: ['--enable-unsafe-swiftshader'] });
 if (!only || only === 'site') await siteCard(browser);
 if (!only || only === 'shop') await shopCard(browser);
+if (!only || only === 'mailbox') await mailbox(browser);
 if (!only || only === 'projects') {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   for (const c of cases) {

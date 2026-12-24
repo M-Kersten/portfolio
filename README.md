@@ -151,7 +151,7 @@ src/
                        beats), ExhibitionGuide, IntroCard (the opening's
                        line), FocusReticle (the porthole), SoundScape
     home/              the home page's sections: HomeLayout (their order),
-                       About, Contact, and their canvas motifs
+                       About, Contact, the Mailbox beside it
     timeline/          the projects timeline: Timeline.tsx (the component),
                        layout.ts (where everything sits on the route), CaseCard
     exhibit/           a project, opened: Exhibit.tsx (which of them is
@@ -271,8 +271,8 @@ public/
   textures/            optional real screenshots (room-screen / room-phone):
                        objects fall back to procedural looks
   models/              the Blender models (built from scripts/models), the
-                       toy globe's two files for phones (globe-ar.usdz and
-                       globe-ar.glb) and the park's binoculars
+                       toy globe's files for phones (globe-ar.usdz and
+                       globe-ar.glb, and -still ones that don't move) and the park's binoculars
   logos/               employer marks for the timeline tooltips
   profile/1..5.png     the About portrait frames
   profile/depth.png    the last frame's depth map: it's shown in relief (see profile/README.md)
