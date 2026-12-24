@@ -185,6 +185,24 @@ class Node:
         return (self.parent.world(t) if self.parent else Matrix()) @ self.local(t)
 
 
+# ---------------------------------------------------------------- weight
+
+
+def lighten(nodes, ratio, small=60):
+    """Take a share of the triangles out, for a phone. Only out of the bigger
+    round shapes: a window or a box has none to spare, and a floor or a wall
+    keeps its corners, because that's where its shade is. (Before shade().)"""
+    for o in {q for n in nodes for q in n.parts}:
+        K.bake(o)
+        f = len(o.data.polygons)
+        o.data.calc_loop_triangles()
+        if len(o.data.loop_triangles) < small or o['look'] == 'glow' or f < small // 2 or max(o.dimensions) > 6 or 'hill' in o.name:
+            continue
+        o.modifiers.new('light', 'DECIMATE').ratio = ratio
+        K.bake(o)
+        K.finish(o, 40)
+
+
 # ---------------------------------------------------------------- shade
 
 
@@ -361,6 +379,15 @@ def _put(n, look, p, no, uv):
 # ---------------------------------------------------------------- moves
 
 
+LEAST = .02  # what's waiting its turn is this small, and never nothing: a phone's viewer can't place that
+
+
+def rest(node, t):
+    """Where a node is at a time, as place, turn and size."""
+    p, r, s = node.local(t).decompose()
+    return p, r, Vector([max(q, LEAST) for q in s])
+
+
 def track(node, length, fps=24):
     """A node's move as keys of place, turn and size: only the ones that matter
     (what a straight run between its neighbours would give anyway is left out)."""
@@ -372,7 +399,7 @@ def track(node, length, fps=24):
         t_, r, s = node.move(float(t)).decompose()
         if R and r.dot(R[-1]) < 0:
             r.negate()
-        T.append(tuple(t_)), R.append(r), S.append(tuple(s))
+        T.append(tuple(t_)), R.append(r), S.append(tuple(max(q, LEAST) for q in s))
     r4 = np.array([(q.w, q.x, q.y, q.z) for q in R])
 
     def keep(a, eps, turn=False, gap=fps):
@@ -398,7 +425,7 @@ def track(node, length, fps=24):
     res = {}
     for name, a, eps, turn in (('t', np.array(T), .012, False), ('r', r4, .008, True), ('s', np.array(S), .004, False)):
         k = keep(a, eps, turn)
-        if len(k) == 2 and np.abs(a[k[0]] - a[k[1]]).max() < 1e-5:
+        if np.abs(a - a[0]).max() < 1e-5:
             k = [0]
         res[name] = (ts[k], a[k])
     return res
@@ -407,7 +434,7 @@ def track(node, length, fps=24):
 # ---------------------------------------------------------------- the two files
 
 
-def glb(path, nodes, tracks, scale, base, pets):
+def glb(path, nodes, tracks, scale, base, pets, when=0):
     """For Android: one plain .glb, nothing squeezed (its viewer can't unpack)."""
     blob, views, accs = bytearray(), [], []
 
@@ -438,7 +465,7 @@ def glb(path, nodes, tracks, scale, base, pets):
     ids = {n: i + 1 for i, n in enumerate(nodes)}
     for n in nodes:
         d = {'name': n.name}
-        t, r, s = n.local(0).decompose()
+        t, r, s = rest(n, when)
         d['translation'], d['rotation'], d['scale'] = list(t), [r.x, r.y, r.z, r.w], list(s)
         if n.prims:
             prims = []
@@ -465,7 +492,7 @@ def glb(path, nodes, tracks, scale, base, pets):
     root = {'name': 'Globe', 'scale': [scale] * 3, 'children': [ids[n] for n in nodes if not n.parent]}
     j = {'asset': {'version': '2.0', 'generator': 'scripts/models/build_globe.py'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [root] + out, 'meshes': meshes, 'materials': mats,
          'textures': [{'source': 0, 'sampler': 0}, {'source': 1, 'sampler': 0}], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}], 'images': images,
-         'animations': [{'name': 'open', 'channels': chans, 'samplers': samps}], 'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}]}
+         **({'animations': [{'name': 'open', 'channels': chans, 'samplers': samps}]} if chans else {}), 'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}]}
     while len(blob) % 4:
         blob.append(0)
     j['buffers'][0]['byteLength'] = len(blob)
@@ -476,7 +503,7 @@ def glb(path, nodes, tracks, scale, base, pets):
     return os.path.getsize(path)
 
 
-def usdz(path, nodes, tracks, scale, base, pets, length, fps=24):
+def usdz(path, nodes, tracks, scale, base, pets, length, fps=24, when=0):
     """For the iPhone: the same thing as a .usdz, the way Apple's viewer reads it."""
     import shutil
     from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdUtils, Vt
@@ -488,8 +515,9 @@ def usdz(path, nodes, tracks, scale, base, pets, length, fps=24):
     st = Usd.Stage.CreateNew(os.path.join(work, 'globe.usdc'))
     UsdGeom.SetStageUpAxis(st, UsdGeom.Tokens.y)
     UsdGeom.SetStageMetersPerUnit(st, 1.0)
-    st.SetStartTimeCode(0), st.SetEndTimeCode(length * fps)
-    st.SetTimeCodesPerSecond(fps), st.SetFramesPerSecond(fps)
+    if tracks:
+        st.SetStartTimeCode(0), st.SetEndTimeCode(length * fps)
+        st.SetTimeCodesPerSecond(fps), st.SetFramesPerSecond(fps)
     root = UsdGeom.Xform.Define(st, '/Globe')
     st.SetDefaultPrim(root.GetPrim())
     Usd.ModelAPI(root.GetPrim()).SetKind('component')
@@ -527,15 +555,15 @@ def usdz(path, nodes, tracks, scale, base, pets, length, fps=24):
     for n in nodes:
         N[n] = (N[n.parent] if n.parent else '/Globe') + '/' + n.name
         x = UsdGeom.Xform.Define(st, N[n])
-        t, r, s = n.local(0).decompose()
+        t, r, s = rest(n, when)
         ops = (x.AddTranslateOp(), x.AddOrientOp(), x.AddScaleOp())
         make = (lambda a: Gf.Vec3d(*map(float, a)), lambda a: Gf.Quatf(*map(float, a)), lambda a: Gf.Vec3f(*map(float, a)))
         still = (tuple(t), (r.w, r.x, r.y, r.z), tuple(s))
         for i, key in enumerate('trs'):
             ts, a = tracks[n][key] if n in tracks else ([0], None)
-            if len(ts) < 2:
-                ops[i].Set(make[i](still[i] if a is None else a[0]))
-            else:
+            # (its place at rest too, moving or not: the viewer measures it up from that)
+            ops[i].Set(make[i](still[i] if a is None else a[0]))
+            if len(ts) > 1:
                 for q, v in zip(ts, a):
                     ops[i].Set(make[i](v), round(float(q) * fps))
         for look, q in n.prims.items():

@@ -39,6 +39,8 @@ OPEN = 104  # degrees a petal swings out
 SIZE = 0.0105  # metres to a unit: the globe is as big as a football
 LOOP = 28.0
 BEAT = 0.7  # the heart's, and the dance's
+PHONE = 0.34  # how much of its round shapes is left on a phone
+OUT_AT = 10.0  # when the one that doesn't move was caught: open, everybody out
 
 T = Matrix.Translation
 rad = math.radians
@@ -958,9 +960,12 @@ def count(nodes):
     return sum(len(q['i']) // 3 for n in nodes for q in n.prims.values())
 
 
-def main():
+def ready(ratio=None):
+    """The whole toy, shaded, its triangles sorted; ratio: how much of it a phone gets."""
     n = build()
     nodes = Node.all
+    if ratio:
+        A.lighten([q for q in nodes if q is not n['Stand']], ratio)  # (the track's lines lie too close to it)
     alone = lambda *names: [n[q] for q in names]
     # a room's furniture isn't with its petal: it folds, and its shade would stay on the floor
     groups = [alone('Stand'), alone('South', 'Fan', 'Camera')] + [alone(f'Petal{k}') + (alone('Sails') if k == 2 else []) for k in range(N)]
@@ -970,14 +975,26 @@ def main():
     base, pets = os.path.join(A.OUT, 'colours.png'), os.path.join(A.OUT, 'creatures.png')
     A.palette(base)
     A.gather(nodes, pets)
+    points = sum(len(q['p']) for x in nodes for q in x.prims.values())
+    print(f'  {len(nodes)} things, {count(nodes)} triangles, {points} points')
+    return nodes, base, pets
+
+
+def main():
+    # the page's own, with everything on it
+    nodes, base, pets = ready()
     tracks = {q: A.track(q, LOOP) for q in nodes if q.move}
-    print(f'  {len(nodes)} things, {count(nodes)} triangles, {sum(len(v[0]) for t in tracks.values() for v in t.values())} keys')
+    A.glb(os.path.join(A.OUT, 'globe-raw.glb'), nodes, tracks, SIZE, base, pets)  # what build.sh packs
+    # and the phones': their viewers have the camera to see to as well, and shut
+    # when it gets too much for them
+    nodes, base, pets = ready(PHONE)
+    tracks = {q: A.track(q, LOOP) for q in nodes if q.move}
+    print(f'  {sum(len(v[0]) for t in tracks.values() for v in t.values())} keys')
     where = os.path.abspath(os.path.join(A.HERE, '../../public/models'))
-    print(f"  globe-ar.glb {A.glb(os.path.join(where, 'globe-ar.glb'), nodes, tracks, SIZE, base, pets) / 1e6:.2f} MB")
-    print(f"  globe-ar.usdz {A.usdz(os.path.join(where, 'globe-ar.usdz'), nodes, tracks, SIZE, base, pets, LOOP) / 1e6:.2f} MB")
-    shutil.copy(os.path.join(where, 'globe-ar.glb'), os.path.join(A.OUT, 'globe-raw.glb'))  # what build.sh packs for the page
-    big = sorted(((sum(len(q['i']) // 3 for q in x.prims.values()), x.name) for x in nodes), reverse=True)[:16]
-    print('  heaviest:', ', '.join(f'{b} {a}' for a, b in big))
+    for name, some, t in (('globe-ar', tracks, 0), ('globe-ar-still', {}, OUT_AT)):
+        mine = nodes if some else [q for q in nodes if min(q.local(t).to_scale()) > .05]
+        print(f"  {name}.glb {A.glb(os.path.join(where, name + '.glb'), mine, some, SIZE, base, pets, t) / 1e6:.2f} MB")
+        print(f"  {name}.usdz {A.usdz(os.path.join(where, name + '.usdz'), mine, some, SIZE, base, pets, LOOP, when=t) / 1e6:.2f} MB")
 
 
 if __name__ == '__main__':
