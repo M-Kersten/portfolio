@@ -11,14 +11,15 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ar-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   iphone:
-    runs-on: macos-15
-    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # (whichever GitHub has free: some days there isn't one of a kind to be had)
+        mac: [macos-15, macos-14, macos-26, macos-15-intel]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: bash scripts/ar-check/iphone.sh
