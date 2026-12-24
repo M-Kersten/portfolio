@@ -390,6 +390,9 @@
   .bench__part {
     min-height: 21.5rem;
   }
+  .bench__tools {
+    min-height: 4rem; /* (three lines of it, on a screen this narrow) */
+  }
 }
 
 /* ---------- The front of the bench ---------- */
