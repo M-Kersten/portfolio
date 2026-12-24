@@ -448,19 +448,16 @@
 }
 
 /* Open like About — no card border or raised fill boxing it in; it sits on the
-   section's own dot-field. `overflow: hidden` stays so the letter motif can
-   spawn just off the left edge and be clipped until it rides into view. */
+   section's own dot-field. */
 .contact {
   position: relative;
-  overflow: hidden;
   padding: var(--space-s) 0 var(--space-2xl);
   text-align: center;
 }
 /* Rebalance the section's own padding: About's tall exit plus this section's
    full 2xl entrance plus .contact's old xl inner pad stacked to ~340px of
    empty black before the title — trim the entrance, keep the theatrical exit
-   (the motif letterbox lives in .contact's bottom padding) and pull the
-   letterbox down to sit just above the footer. */
+   (the mailbox stands at the foot of it, on the footer's edge). */
 #contact.section {
   padding-top: var(--space-xl);
   padding-bottom: var(--space-m);
@@ -468,19 +465,59 @@
 .contact > * {
   position: relative;
 }
-/* The contact story — a scroll-driven backdrop behind the card's content: the
-   letter spawns just past the card's edge (clipped by its overflow) and rides
-   the dotted route down to the letterbox standing on the card's bottom edge. */
-.contact__motif {
+/* The mailbox beside the words (Mailbox.tsx, scene/mailbox): a scene over the
+   whole section, behind what's in it, so a letter can come from anywhere. */
+.mailbox {
   position: absolute;
   inset: 0;
-  z-index: 0;
   pointer-events: none;
 }
-.contact__motif canvas {
-  width: 100%;
-  height: 100%;
+.mailbox__scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
+.mailbox[data-up] .mailbox__scene {
+  opacity: 1;
+}
+/* (cut off where the section ends, as the scene is) */
+.mailbox__still {
+  position: absolute;
+  max-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 72%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 72%, transparent);
+}
+/* (over the words' box, which is as wide as the page and has nothing in it here) */
+.mailbox__press {
+  position: absolute;
+  z-index: 2;
+  pointer-events: auto;
+}
+/* My CV on its way to you: over everything, the header too (50). */
+.mailbox__post {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.mailbox__post img {
   display: block;
+  max-width: none;
+}
+.mailbox__post[data-side='front'] img:last-child,
+.mailbox__post[data-side='back'] img:first-child {
+  display: none;
+}
+/* With no room for it beside the words (LOW in Mailbox.tsx), it gets a strip
+   of its own under the links. */
+@media (max-width: 1023px) {
+  .contact {
+    padding-bottom: clamp(14.5rem, 36vw, 17.5rem);
+  }
 }
 /* Hierarchy ladder: the display title (SectionHead, on the centre line) →
    the lead → the email at step 3 (the call to action) → "Get my CV" →

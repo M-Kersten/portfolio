@@ -8,6 +8,8 @@ const QUIET = 500;
 const FILLS = 2400;
 /** An empty sheet that nobody's at goes back to showing how it's done (ms). */
 const BORED = 9000;
+/** How long you can be at the board without drawing before it says something (s). */
+const LINGERS = 20;
 
 /** The sheet of paper: the box the scene lines its own up with, the pencil's
  *  way in, and what you can do with a drawing before it stands. */
@@ -47,6 +49,28 @@ export const Sheet = forwardRef<HTMLDivElement, { bench: Bench; look: Look; stil
     return () => window.clearInterval(t);
   }, [drawing, look.lines, bench, hold, still]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // ---- and when you stay, and don't draw
+  const drawn = yours && look.lines > 0;
+  const [lingers, setLingers] = useState(false);
+  useEffect(() => {
+    if (drawn) return;
+    let inView = false;
+    let at = 0;
+    const io = new IntersectionObserver(([e]) => void (inView = e.isIntersecting), { threshold: 0.6 });
+    io.observe(box.current!);
+    // (only the seconds that you have it in front of you count)
+    const t = window.setInterval(() => {
+      if (!inView || document.hidden || ++at < LINGERS) return;
+      setLingers(true);
+      window.clearInterval(t);
+    }, 1000);
+    return () => {
+      io.disconnect();
+      window.clearInterval(t);
+      setLingers(false);
+    };
+  }, [drawn]);
 
   // ---- and the way back, from the keyboard
   useEffect(() => {
@@ -151,11 +175,18 @@ export const Sheet = forwardRef<HTMLDivElement, { bench: Bench; look: Look; stil
         onPointerLeave={leave}
       />
       <div className="bench__tools">
-        {!yours && (
+        {lingers && !drawn ? (
           <p className="bench__small">
-            This is an example. <br />
-            Press the sheet to draw your own.
+            Oh, you’re still here? <br />
+            Grab a pencil and get comfortable.
           </p>
+        ) : (
+          !yours && (
+            <p className="bench__small">
+              This is an example. <br />
+              Press the sheet to draw your own.
+            </p>
+          )
         )}
         {yours && look.lines > 0 && (
           <>

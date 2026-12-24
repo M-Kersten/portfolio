@@ -1,20 +1,24 @@
+import { useRef } from 'react';
 import { site } from '../../content';
-import { ContactMotif } from './ContactMotif';
 import { CvPicker } from './CvPicker';
+import { Mailbox } from './Mailbox';
 import { SectionHead } from '../shell/SectionHead';
 
 export function Contact() {
   const c = site.contact;
+  const email = useRef<HTMLAnchorElement>(null);
+  const cv = useRef<HTMLDivElement>(null);
+  const href = `mailto:${c.email}`;
   return (
     <section id="contact" className="section section--instrument">
+      <Mailbox email={email} cv={cv} href={href} />
       <div className="container">
         <div className="contact">
-          <ContactMotif />
           <SectionHead id="contact" title={c.title} lead={c.lead} align="center" />
-          <a className="contact__email" href={`mailto:${c.email}`}>
+          <a ref={email} className="contact__email" href={href}>
             {c.email}
           </a>
-          <div className="contact__links">
+          <div ref={cv} className="contact__links">
             <CvPicker />
           </div>
           {/* where else to find me: places to go, not things to do, so they're

@@ -37,15 +37,19 @@ export function arWay(): ArWay {
 /** The browser that will, on the phone that's asking. */
 export const rightBrowser = () => (/Android/.test(navigator.userAgent) ? 'Chrome' : 'Safari');
 
+/** Which one: the toy going through its act, or, for a phone that shuts its
+ *  viewer on that, one that stands still. */
+const FILE = (still: boolean) => (still ? 'globe-ar-still' : 'globe-ar');
+
 /** Open the globe in Quick Look. Safari only does it for a link with rel="ar"
  *  and one thing in it, a picture; so that the button can be a button, this
  *  makes such a link, follows it, and takes it away again. (It has to be called
  *  from the press itself.) What's after the # is what gets shared from there:
- *  the page, rather than five megabytes of model. */
-export function openQuickLook() {
+ *  the page, rather than the model. */
+export function openQuickLook(still = false) {
   const a = document.createElement('a');
   a.rel = 'ar';
-  a.href = `${asset('/models/globe-ar.usdz')}#canonicalWebPageURL=${SHOP_URL}`;
+  a.href = `${asset(`/models/${FILE(still)}.usdz`)}#canonicalWebPageURL=${SHOP_URL}`;
   a.style.display = 'none';
   a.append(document.createElement('img'));
   document.body.append(a);
@@ -53,11 +57,13 @@ export function openQuickLook() {
   a.remove();
 }
 
-/** The link that opens it in Scene Viewer. A phone without one comes back to
+/** The link that opens it in Scene Viewer. The one that stands still opens as a
+ *  model on the screen first, with a button there to stand it in the room, so
+ *  it also works on a phone that can't start on its camera. A phone without one comes back to
  *  this page with NO_AR on the address. */
-export function sceneViewerLink() {
+export function sceneViewerLink(still = false) {
   const page = window.location.href.split('#')[0];
-  const about = { file: new URL(asset('/models/globe-ar.glb'), page).href, mode: 'ar_preferred', title: 'Work in miniature', link: SHOP_URL };
+  const about = { file: new URL(asset(`/models/${FILE(still)}.glb`), page).href, mode: still ? '3d_preferred' : 'ar_preferred', title: 'Work in miniature', link: SHOP_URL };
   const query = Object.entries(about).map(([k, v]) => `${k}=${encodeURIComponent(v)}`);
   return (
     `intent://arvr.google.com/scene-viewer/1.0?${query.join('&')}#Intent;scheme=https;package=com.google.android.googlequicksearchbox;` +

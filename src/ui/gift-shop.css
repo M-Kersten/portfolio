@@ -132,7 +132,22 @@
   margin: 0;
 }
 
+/* the other way in, for a phone that shuts the first one */
+.shop__still-one {
+  display: inline-block;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
 @media (max-width: 900px), (orientation: portrait), (max-height: 500px) {
+  .shop__size {
+    text-align: center;
+  }
   .shop {
     display: flex;
     flex-direction: column;

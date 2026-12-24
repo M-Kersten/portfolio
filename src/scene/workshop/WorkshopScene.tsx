@@ -9,10 +9,11 @@ import type { Bench } from '../../components/workshop/bench';
 import { isLiteDevice } from '../../lib/media';
 import { watchContext } from '../../lib/watchContext';
 import { useWorkshopKit, type WorkshopKit } from '../maquette/kit';
+import { paint } from '../paint';
 import { Act } from './act';
 import { Hand } from './hand';
 import { EYE, places, type Plan } from './plan';
-import { Board, Lamp, paint, Pencils, Things, Top } from './Tools';
+import { Board, Lamp, Pencils, Things, Top } from './Tools';
 import { Toy } from './Toy';
 
 const NEAR = 200;
